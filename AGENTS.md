@@ -11,7 +11,7 @@ The data files (GeoParquet, PMTiles, COGs) live in the bucket, never in git.
 
 ### Licence
 
-gridfinder is CC BY 4.0 on its [Zenodo record](https://zenodo.org/records/3628142). Keep
+gridfinder is CC BY 4.0 on its [Zenodo record](https://doi.org/10.5281/zenodo.3369106). Keep
 `license: CC-BY-4.0`, the `license` link and `attribution` on every collection. The lines tagged
 `openstreetmap` come from OpenStreetMap, and `attribution` credits its contributors. The code
 under `tools/` and `tests/` is under the repository LICENSE.
@@ -63,8 +63,12 @@ The steps `sync.py` runs, one by one: `tools/fetch.py` (download), `tools/build_
 
 - Metadata publishes on merge: `.github/workflows/publish.yml` runs `tools/publish.py --confirm`
   for every push to `main` that touches `catalog/**`, with the portolan-mirrors org OIDC role.
-- Data: the weekly `.github/workflows/sync.yml` uploads the rebuilt data, then the metadata, when
-  Zenodo has a gridfinder version with changed files. From a maintainer's machine, through the
+- A new gridfinder record with the same three files republishes only the metadata, with no
+  person involved. Changed files stop the weekly sync with an issue: they may be a new model
+  run. Read the new record and paper, update `MODEL_YEAR`, `INPUT_YEARS` and `REVIEWED_MD5`
+  in `tools/gridfinder.py` (make_catalog.py refuses unreviewed files too), then run the Sync
+  workflow with `force`.
+- Data: `.github/workflows/sync.yml` (on `force`) uploads the rebuilt data, then the metadata. From a maintainer's machine, through the
   `source-coop-proxy` AWS profile (`credential_process` runs `source-coop creds`; never export the
   credentials into the shell):
   `AWS_PROFILE=source-coop-proxy python tools/upload_data.py --confirm`, then

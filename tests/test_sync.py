@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
+import gridfinder as gf  # noqa: E402
 import sync  # noqa: E402
 
 
@@ -70,6 +71,28 @@ check("advance sets synced and checked",
       new["synced"] == new["checked"] == "2027-01-01T00:00:00Z")
 same = sync.advance(up, rec("1"), "2027-01-01T00:00:00Z")
 check("advance on the same record keeps history", [h["record_id"] for h in same["history"]] == ["0"])
+
+def ver(record_id: str, version: str, date: str) -> dict:
+    return {"record_id": record_id, "doi": f"10.5281/zenodo.{record_id}", "version": version,
+            "publication_date": date, "files": {}}
+
+
+versions = [ver("1", "1.1.0", "2019-08-15"), ver("3", "1.3.0", "2021-01-01"),
+            ver("0", "1.0.0", "2019-08-15"), ver("2", "1.2.0", "2020-06-01")]
+skipped = sync.advance(up, rec("3"), "2027-01-01T00:00:00Z", versions)
+check("advance with the version list records a version published between two runs",
+      [h["record_id"] for h in skipped["history"]] == ["2", "1", "0"])
+
+
+def reviewed_rec(**md5) -> dict:
+    files = {k: {"size": 1, "checksum": md5.get(k.split(".")[0], v)}
+             for k, v in gf.REVIEWED_MD5.items()}
+    return {"record_id": "9", "version": "9", "files": files}
+
+
+check("changed files whose model year was not reviewed stop the sync",
+      stops(lambda: sync.reviewed(reviewed_rec(lv="md5:ffff"))))
+check("the reviewed files pass", not stops(lambda: sync.reviewed(reviewed_rec())))
 
 real = json.loads((ROOT / "tools" / "upstream.json").read_text())
 check("upstream.json records the three files with md5 and sha256",

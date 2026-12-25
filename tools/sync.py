@@ -23,10 +23,18 @@ run:
      tools/upstream.json, the record texts are fetched for the quotation
      test, and tools/make_catalog.py rewrites the catalog. No data is
      downloaded or uploaded.
-   - any md5 changed (or --force): the data is due. The three files and
+   - any md5 changed: new files may be a new model run, so the run stops
+     with an error (the workflow opens an issue) and publishes nothing. A
+     maintainer reads the new record and paper, updates MODEL_YEAR,
+     INPUT_YEARS and REVIEWED_MD5 in tools/gridfinder.py, and runs with
+     --force.
+   - --force, with the reviewed files: the data is due. The three files and
      the texts are downloaded (serially, md5-checked), and
      tools/build_data.py, tools/thumbnail.py and tools/make_catalog.py
      rebuild everything into <work>/publish.
+   When the record moves, one more request lists every version of the
+   concept record, so tools/upstream.json's history (newest first) holds
+   each earlier version, including any published between two runs.
 3. Print `changed=true` and `data=true|false`. The workflow uploads the data
    first (when data=true) and the metadata last.
 
@@ -87,6 +95,26 @@ def vet(latest: dict) -> None:
                          "changed; adapt tools/ before mirroring it")
 
 
+def reviewed(latest: dict) -> None:
+    """Stop on files whose model year nobody has reviewed."""
+    bad = gf.unreviewed(latest)
+    if bad:
+        raise SystemExit(f"record {latest['record_id']} ({latest['version']}) changes "
+                         f"{', '.join(bad)}: new files may be a new model run. Read the "
+                         "record and paper, update MODEL_YEAR, INPUT_YEARS and "
+                         "REVIEWED_MD5 in tools/gridfinder.py, then run tools/sync.py --force")
+
+
+def history_of(versions: list[dict], latest: dict) -> list[dict]:
+    """Every version but `latest`, newest first."""
+    def key(h: dict):
+        nums = tuple(int(x) if x.isdigit() else 0 for x in str(h.get("version", "")).split("."))
+        return (h.get("publication_date") or "", nums)
+    return [{k: h[k] for k in ("record_id", "doi", "version", "publication_date")}
+            for h in sorted(versions, key=key, reverse=True)
+            if h["record_id"] != latest["record_id"]]
+
+
 def decide(current: dict, latest: dict) -> tuple[str, str] | None:
     """('data' | 'metadata', reason), or None when the mirror is current."""
     changed = [k for k in gf.SOURCE_FILES if md5s(current)[k] != md5s(latest)[k]]
@@ -100,15 +128,18 @@ def decide(current: dict, latest: dict) -> tuple[str, str] | None:
     return None
 
 
-def advance(up: dict, latest: dict, stamp: str) -> dict:
-    """upstream.json after moving to `latest`; keeps the sha256 of unchanged files."""
+def advance(up: dict, latest: dict, stamp: str, versions: list[dict] | None = None) -> dict:
+    """upstream.json after moving to `latest`; keeps the sha256 of unchanged files.
+    `versions` (fetch.versions()) rebuilds the history when the record moves."""
     rec = json.loads(json.dumps(latest))
     for k in gf.SOURCE_FILES:
         old = up["record"]["files"].get(k, {})
         if old.get("checksum") == rec["files"][k]["checksum"] and "sha256" in old:
             rec["files"][k]["sha256"] = old["sha256"]
     out = dict(up)
-    if latest["record_id"] != up["record"]["record_id"]:
+    if latest["record_id"] != up["record"]["record_id"] and versions:
+        out["history"] = history_of(versions, latest)
+    elif latest["record_id"] != up["record"]["record_id"]:
         out["history"] = [{k: up["record"][k] for k in
                            ("record_id", "doi", "version", "publication_date")},
                           *[h for h in up.get("history", [])
@@ -171,6 +202,8 @@ def main() -> int:
         output(changed="false", data="false")
         return 0
     kind, reason = due
+    if kind == "data":
+        reviewed(latest)
     if a.dry_run:
         print(f"dry run: would rebuild the {kind}: {reason}")
         output(changed="false", data="false")
@@ -181,7 +214,8 @@ def main() -> int:
     try:
         work.mkdir(parents=True, exist_ok=True)
         stamp = now()
-        new = advance(up, latest, stamp)
+        moved = latest["record_id"] != up["record"]["record_id"]
+        new = advance(up, latest, stamp, fetch.versions() if moved else None)
         if kind == "data":
             fetch.download(new["record"], work)
         else:

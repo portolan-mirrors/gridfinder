@@ -9,8 +9,10 @@ name: Sync
 #         id and the md5 of grid.gpkg, lv.tif and targets.tif). Nothing moved:
 #         the run ends there and writes nothing. A new record with the same
 #         files: regenerate and publish the metadata only. Changed files:
-#         download about 1 GB, rebuild the three collections, gate them, and
-#         publish data then metadata with the org-wide OIDC role.
+#         the run fails (and the report job opens an issue) until a maintainer
+#         reviews the model year in tools/gridfinder.py. With `force` and the
+#         reviewed files: download about 1 GB, rebuild the three collections,
+#         gate them, and publish data then metadata with the org-wide OIDC role.
 # commit: a separate job with contents: write and no cloud credentials
 #         commits the regenerated metadata and the state files.
 # report: opens or comments on one issue when a run fails.
@@ -24,7 +26,7 @@ on:
   workflow_dispatch:
     inputs:
       force:
-        description: "Rebuild the data from the newest record even if nothing moved"
+        description: "Rebuild the data from the newest record (its files must be the reviewed ones in tools/gridfinder.py)"
         type: boolean
         default: false
       dry_run:
