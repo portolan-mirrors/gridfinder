@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run every ```sql block and every claim check in catalog/**/*.md.
+"""Run every ```sql and ```python block and every claim check in catalog/**/*.md.
 
 A ```sql block fails on an error or on no rows. A claim check is an HTML
 comment beside a claim whose text, from its first SELECT or WITH on, is a
@@ -10,6 +10,10 @@ The queries read the published URLs. Set QUERY_DATA_DIR to a local build
 (for example ../gridfinder-work/publish) to run them against local files
 before publishing: each published URL whose file exists in that directory is
 rewritten to it, and the others still read the bucket.
+
+A ```python block (the raster recipes) runs in its own isolated interpreter
+(python -I, from an empty directory, 10 minute limit) with the same URL
+rewriting, and fails on a non-zero exit or on no output.
 
 Marker before a fence, on its own line:
     <!-- query: no-rows -->   the query may return no rows
@@ -26,12 +30,16 @@ from __future__ import annotations
 
 import os
 import re
+import subprocess
+import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = "https://data.source.coop/portolan-mirrors/gridfinder/"
 URL = re.compile(re.escape(PUBLIC) + r"[^'\"\s)]+")
 FENCE = re.compile(r"```sql\n(.*?)```", re.S)
+PY_FENCE = re.compile(r"```python\n(.*?)```", re.S)
 COMMENT = re.compile(r"<!--(.*?)-->", re.S)
 CLAIM_SQL = re.compile(r"\b(SELECT|WITH)\b", re.I)
 
@@ -48,6 +56,30 @@ def blocks():
         for m in FENCE.finditer(text):
             before = text[:m.start()].rstrip().splitlines()[-1:] or [""]
             yield md.relative_to(ROOT), m.group(1), before[0]
+
+
+def python_blocks():
+    for md in sorted((ROOT / "catalog").rglob("*.md")):
+        for m in PY_FENCE.finditer(md.read_text()):
+            yield md.relative_to(ROOT), m.group(1)
+
+
+def run_python(code: str) -> tuple[bool, str]:
+    with tempfile.TemporaryDirectory() as d:
+        script = Path(d) / "recipe.py"
+        script.write_text(code)
+        run = Path(d) / "cwd"
+        run.mkdir()
+        try:
+            res = subprocess.run([sys.executable, "-I", str(script)], cwd=run,
+                                 capture_output=True, text=True, timeout=600)
+        except subprocess.TimeoutExpired:
+            return False, "timed out after 600 s"
+    if res.returncode:
+        return False, (res.stderr.strip().splitlines() or ["exit %d" % res.returncode])[-1]
+    if not res.stdout.strip():
+        return False, "printed nothing"
+    return True, res.stdout.strip().splitlines()[-1]
 
 
 def claims():
@@ -108,6 +140,14 @@ def main() -> int:
             failures += 1
             continue
         print(f"ok    {path}: {len(rows)} row(s), first {rows[0] if rows else None}")
+    for path, code in python_blocks():
+        n += 1
+        ok, out = run_python(localize(code, local))
+        if not ok:
+            print(f"FAIL  {path} python block: {out}")
+            failures += 1
+            continue
+        print(f"ok    {path}: python block printed {out!r}")
     for path, sql in claims():
         n += 1
         sql = localize(sql, local)

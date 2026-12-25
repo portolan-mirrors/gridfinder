@@ -1,9 +1,9 @@
 name: Docs check
 
-# Run every documented query and claim check in catalog/**/*.md against the
-# published bucket, run rashid on the published catalog, and check that the
-# bucket matches main. Weekly on Wednesday, a day after the Tuesday sync
-# run, and on demand. A failure opens (or comments on) one issue. sync.yml
+# Run every documented query, Python recipe and claim check in catalog/**/*.md
+# against the published bucket, run rashid on the published catalog, and check
+# that the bucket matches main. Weekly on Wednesday, two days after the Monday
+# sync run, and on demand. A failure opens (or comments on) one issue. sync.yml
 # keeps this schedule enabled.
 
 on:

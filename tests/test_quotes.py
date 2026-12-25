@@ -39,8 +39,9 @@ import gridfinder as gf  # noqa: E402
 
 MIN_WORDS = 3
 # A quotation: a straight or curly double quote, then text with no double
-# quote and no line break, then the closing quote. Quoted code inside a quote
-# ("Automated checks now enforce "; " separator") is matched in parts.
+# quote, then the closing quote, inside one block (see blocks()): a quotation
+# may wrap across single line breaks but not across a paragraph, a table row
+# or a JSON field. Quoted code inside a quote is matched in parts.
 QUOTE = re.compile(r'["\u201c]([^"\u201c\u201d\n]+)["\u201d]')
 
 
@@ -80,13 +81,34 @@ def documents() -> list[tuple[str, str]]:
         obj = json.loads(p.read_text())
         parts = [obj.get("description") or "", obj.get("processing_notes") or ""]
         parts += [a.get("description") or "" for a in (obj.get("assets") or {}).values()]
-        docs.append((str(p.relative_to(ROOT)), "\n".join(parts)))
+        docs.append((str(p.relative_to(ROOT)), "\n\n".join(parts)))
     return docs
+
+
+def blocks(text: str) -> list[str]:
+    """Paragraphs (split on blank lines), with each Markdown table row and
+    list item on its own, and their line breaks folded to spaces, so a quote
+    may wrap but an unbalanced quote cannot pair across blocks."""
+    out = []
+    for para in re.split(r"\n\s*\n", text):
+        cur: list[str] = []
+        for line in para.split("\n"):
+            starts = line.lstrip().startswith(("|", "- ", "* ", "#")) or re.match(r"\s*\d+\. ", line)
+            if starts and cur:
+                out.append(" ".join(cur))
+                cur = []
+            cur.append(line.strip())
+            if line.lstrip().startswith(("|", "#")):
+                out.append(" ".join(cur))
+                cur = []
+        if cur:
+            out.append(" ".join(cur))
+    return out
 
 
 def spans(text: str) -> list[str]:
     out = []
-    for m in QUOTE.finditer(text):
+    for m in (m for b in blocks(text) for m in QUOTE.finditer(b)):
         for part in re.split(r"\.\.\.|\u2026", m.group(1)):
             part = norm(part).strip(" .,;:")
             if len(part.split()) >= MIN_WORDS:
