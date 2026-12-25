@@ -8,8 +8,8 @@ Data 7, 19, 2020), or sits beside a query you can rerun. The root is
 ## What this catalog holds
 
 The gridfinder version is `gridfinder:version` on each collection, and the model year is
-`gridfinder:model_year` (each collection's README lists the years of the model's inputs, from
-Table 1 of the paper). Each collection is a single file with no items:
+`gridfinder:model_year` (the [catalog README](README.md) lists the years of the model's inputs,
+from Table 1 of the paper). Each collection is a single file with no items:
 
 | Collection | File | What a value is |
 |---|---|---|
