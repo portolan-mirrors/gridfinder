@@ -67,8 +67,10 @@ ATTRIBUTION = ("gridfinder: Arderne, C., Zorn, C., Nicolas, C. & Koks, E. E. (20
 BASEMAP = ("https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/"
            "World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}")
 BASEMAP_CREDIT = "Esri, HERE, Garmin, (c) OpenStreetMap contributors"
-MODEL_YEAR = gf.MODEL_YEAR
-INPUT_YEARS = gf.INPUT_YEARS
+# Set in main() from the reviewed model run of the mirrored files
+# (gridfinder.REVIEWED_MODELS).
+MODEL_YEAR: int = 0
+INPUT_YEARS = ""
 
 
 def multihash(data: bytes) -> str:
@@ -670,7 +672,7 @@ def collection_readme(coll: str, c: dict, rec: dict) -> str:
 
 The [Zenodo record]({record_page(rec)}) describes the file as: "{QUOTE_RECORD[coll]}" The [paper]({gf.PAPER_URL}): "{QUOTE_PAPER[coll]}"
 
-This mirror holds gridfinder {rec['version']} ([DOI {rec['doi']}]({doi_url(rec)})), published on Zenodo on {rec['publication_date']}. The model year is {MODEL_YEAR}: Table 1 of the paper lists the inputs as {INPUT_YEARS}. The data has not been updated since; the [repository]({gf.REPO}#how-this-mirror-stays-current) explains how the mirror would pick up a new version.
+This mirror holds gridfinder {rec['version']} ([DOI {rec['doi']}]({doi_url(rec)})), published on Zenodo on {rec['publication_date']}. The model year is {MODEL_YEAR}: Table 1 of the paper lists the inputs as {INPUT_YEARS}. The [repository]({gf.REPO}#how-this-mirror-stays-current) explains how the mirror picks up a new version.
 
 ## Files
 
@@ -721,7 +723,7 @@ Start with the [agent guide](AGENTS.md).
 
 ## How this mirror stays current
 
-A [scheduled workflow]({gf.REPO}/blob/main/.github/workflows/sync.yml) asks Zenodo once a week for the newest version of the gridfinder concept record ([{gf.CONCEPT_DOI}](https://doi.org/{gf.CONCEPT_DOI})). A new version with changed files is rebuilt and republished; a new version with the same files updates the metadata only. See the [repository README]({gf.REPO}#how-this-mirror-stays-current).
+A [scheduled workflow]({gf.REPO}/blob/main/.github/workflows/sync.yml) asks Zenodo once a week for the newest version of the gridfinder concept record ([{gf.CONCEPT_DOI}](https://doi.org/{gf.CONCEPT_DOI})). A new version with the same files updates the metadata only; a new version with changed files waits for a maintainer to review its model year, and is then rebuilt and republished. See the [repository README]({gf.REPO}#how-this-mirror-stays-current).
 """
 
 
@@ -734,11 +736,13 @@ def main(argv: list[str] | None = None) -> int:
     rec = up["record"]
     if rec.get("license") != "cc-by-4.0":
         raise SystemExit(f"the record's licence is {rec.get('license')!r}, not cc-by-4.0")
-    unreviewed = gf.unreviewed(rec)
-    if unreviewed:
-        raise SystemExit(f"{', '.join(unreviewed)} of record {rec['record_id']} are not the "
-                         "files whose model year was reviewed (gridfinder.REVIEWED_MD5): "
-                         "review MODEL_YEAR and INPUT_YEARS first")
+    global MODEL_YEAR, INPUT_YEARS
+    model = gf.model_for(rec)
+    if model is None:
+        raise SystemExit(f"{', '.join(gf.unreviewed(rec))} of record {rec['record_id']} match "
+                         "no reviewed model run (gridfinder.REVIEWED_MODELS): review the "
+                         "model year and input years first")
+    MODEL_YEAR, INPUT_YEARS = model["model_year"], model["input_years"]
     for coll in gf.COLLECTIONS:
         name = gf.COLLECTION_SOURCE[coll]
         built = report[coll].get("source", {})
@@ -755,7 +759,7 @@ def main(argv: list[str] | None = None) -> int:
         "id": gf.SLUG, "title": ROOT_TITLE,
         "description": (
             f"Mirror of [gridfinder]({gf.SITE}) version {rec['version']}, the predicted global "
-            "power grid (Arderne et al. 2020, model year 2019): medium- and high-voltage lines, "
+            f"power grid (Arderne et al. 2020, model year {MODEL_YEAR}): medium- and high-voltage lines, "
             "predicted and from OpenStreetMap, as GeoParquet with map tiles; predicted "
             "low-voltage infrastructure and electrification targets as cloud-optimized "
             "GeoTIFFs. Produced by authors at the World Bank Group and the University of "

@@ -90,10 +90,18 @@ def latest_record() -> dict:
     return summarize(get_json(f"{gf.ZENODO_API}/{gf.CONCEPT_RECID}/versions/latest"))
 
 
-def versions() -> list[dict]:
-    """Every version of the concept record, newest first (one request)."""
-    out = get_json(f"{gf.ZENODO_API}/{gf.CONCEPT_RECID}/versions?size=50&sort=version")
-    return [summarize(h) for h in out["hits"]["hits"]]
+def versions(record_id: str) -> list[dict]:
+    """Every version of the concept record, from one of its version records
+    (the endpoint answers 404 for the concept id). Anonymous pages hold at
+    most 25 records (Zenodo answers 400 above that), so follow links.next;
+    gridfinder has 3 versions, one request."""
+    url = f"{gf.ZENODO_API}/{record_id}/versions?size=25&sort=version"
+    out: list[dict] = []
+    while url:
+        page = get_json(url)
+        out += [summarize(h) for h in page["hits"]["hits"]]
+        url = page.get("links", {}).get("next")
+    return out
 
 
 def md5_file(path: Path) -> str:

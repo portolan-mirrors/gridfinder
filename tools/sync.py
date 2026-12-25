@@ -25,9 +25,8 @@ run:
      downloaded or uploaded.
    - any md5 changed: new files may be a new model run, so the run stops
      with an error (the workflow opens an issue) and publishes nothing. A
-     maintainer reads the new record and paper, updates MODEL_YEAR,
-     INPUT_YEARS and REVIEWED_MD5 in tools/gridfinder.py, and runs with
-     --force.
+     maintainer reads the new record and paper, appends the run to
+     REVIEWED_MODELS in tools/gridfinder.py, and runs with --force.
    - --force, with the reviewed files: the data is due. The three files and
      the texts are downloaded (serially, md5-checked), and
      tools/build_data.py, tools/thumbnail.py and tools/make_catalog.py
@@ -101,8 +100,8 @@ def reviewed(latest: dict) -> None:
     if bad:
         raise SystemExit(f"record {latest['record_id']} ({latest['version']}) changes "
                          f"{', '.join(bad)}: new files may be a new model run. Read the "
-                         "record and paper, update MODEL_YEAR, INPUT_YEARS and "
-                         "REVIEWED_MD5 in tools/gridfinder.py, then run tools/sync.py --force")
+                         "record and paper, append the run to REVIEWED_MODELS in "
+                         "tools/gridfinder.py, then run tools/sync.py --force")
 
 
 def history_of(versions: list[dict], latest: dict) -> list[dict]:
@@ -215,7 +214,7 @@ def main() -> int:
         work.mkdir(parents=True, exist_ok=True)
         stamp = now()
         moved = latest["record_id"] != up["record"]["record_id"]
-        new = advance(up, latest, stamp, fetch.versions() if moved else None)
+        new = advance(up, latest, stamp, fetch.versions(latest["record_id"]) if moved else None)
         if kind == "data":
             fetch.download(new["record"], work)
         else:

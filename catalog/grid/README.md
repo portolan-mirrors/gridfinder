@@ -8,7 +8,7 @@ The global network of medium- and high-voltage power lines from [gridfinder](htt
 
 The [Zenodo record](https://zenodo.org/records/3628142) describes the file as: "Vectorized predicted distribution and transmission line network, with existing OpenStreetMap lines tagged in the 'source' column" The [paper](https://doi.org/10.1038/s41597-019-0347-4): "This results in connected networks at two voltage levels we define as high voltage (HV, >70 kV) and medium voltage (MV, 10–70 kV)."
 
-This mirror holds gridfinder 1.1.1 ([DOI 10.5281/zenodo.3628142](https://doi.org/10.5281/zenodo.3628142)), published on Zenodo on 2020-01-16. The model year is 2019: Table 1 of the paper lists the inputs as OpenStreetMap road and electricity networks of 2019, VIIRS night-time lights of 2017, GHS-POP population and GHS-SMOD urban extents of 2015, World Bank electrification rates of 2016. The data has not been updated since; the [repository](https://github.com/portolan-mirrors/gridfinder#how-this-mirror-stays-current) explains how the mirror would pick up a new version.
+This mirror holds gridfinder 1.1.1 ([DOI 10.5281/zenodo.3628142](https://doi.org/10.5281/zenodo.3628142)), published on Zenodo on 2020-01-16. The model year is 2019: Table 1 of the paper lists the inputs as OpenStreetMap road and electricity networks of 2019, VIIRS night-time lights of 2017, GHS-POP population and GHS-SMOD urban extents of 2015, World Bank electrification rates of 2016. The [repository](https://github.com/portolan-mirrors/gridfinder#how-this-mirror-stays-current) explains how the mirror picks up a new version.
 
 ## Files
 

@@ -65,9 +65,10 @@ The steps `sync.py` runs, one by one: `tools/fetch.py` (download), `tools/build_
   for every push to `main` that touches `catalog/**`, with the portolan-mirrors org OIDC role.
 - A new gridfinder record with the same three files republishes only the metadata, with no
   person involved. Changed files stop the weekly sync with an issue: they may be a new model
-  run. Read the new record and paper, update `MODEL_YEAR`, `INPUT_YEARS` and `REVIEWED_MD5`
-  in `tools/gridfinder.py` (make_catalog.py refuses unreviewed files too), then run the Sync
-  workflow with `force`.
+  run. Read the new record and paper, append the run (md5s, model year, input years) to
+  `REVIEWED_MODELS` in `tools/gridfinder.py`, keeping the old entry so CI still passes
+  (make_catalog.py writes the year from it; the hand-written guides name none), merge, then
+  run the Sync workflow with `force`.
 - Data: `.github/workflows/sync.yml` (on `force`) uploads the rebuilt data, then the metadata. From a maintainer's machine, through the
   `source-coop-proxy` AWS profile (`credential_process` runs `source-coop creds`; never export the
   credentials into the shell):

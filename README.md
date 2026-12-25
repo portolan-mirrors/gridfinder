@@ -1,6 +1,6 @@
 # gridfinder, the predicted global power grid: Portolan mirror
 
-A [Portolan](https://www.portolan-sdi.org/) catalog of [gridfinder](https://gridfinder.org), the predicted global power grid of Arderne, Zorn, Nicolas and Koks ([Scientific Data 7, 19, 2020](https://doi.org/10.1038/s41597-019-0347-4)), from [Zenodo](https://doi.org/10.5281/zenodo.3369106) (the version mirrored is `record` in [tools/upstream.json](tools/upstream.json); 1.1.1 at the first publication). The model year is 2019. The three upstream files become:
+A [Portolan](https://www.portolan-sdi.org/) catalog of [gridfinder](https://gridfinder.org), the predicted global power grid of Arderne, Zorn, Nicolas and Koks ([Scientific Data 7, 19, 2020](https://doi.org/10.1038/s41597-019-0347-4)), from [Zenodo](https://doi.org/10.5281/zenodo.3369106) (the version mirrored is `record` in [tools/upstream.json](tools/upstream.json); 1.1.1 at the first publication). The model year is `gridfinder:model_year` on each collection (2019 for 1.1.1). The three upstream files become:
 
 | Collection | Upstream file | Here |
 |---|---|---|
@@ -57,7 +57,7 @@ gridfinder publishes each version as a record under one Zenodo concept record ([
 
 1. **Probe.** `tools/sync.py` makes one request to Zenodo's API for the newest version of the concept record and compares its record id and the md5 of `grid.gpkg`, `lv.tif` and `targets.tif` with [`tools/upstream.json`](tools/upstream.json). When nothing moved, the run stops and uploads nothing. It fails, and opens an issue, when the newest record's licence is not CC BY 4.0 or one of the three files is missing.
 2. **Metadata only.** A new record with the same three files (as 1.1.0 to 1.1.1 was) regenerates the catalog with the new record, DOI and links, and publishes only the metadata. The whole version list is read then, so `history` keeps every earlier version.
-3. **Changed files stop for review.** New files may be a new model run with another model year, so a changed md5 stops the run and opens an issue; nothing is published. A maintainer reads the new record and paper, updates `MODEL_YEAR`, `INPUT_YEARS` and `REVIEWED_MD5` in [`tools/gridfinder.py`](tools/gridfinder.py), and runs the workflow with `force`.
+3. **Changed files stop for review.** New files may be a new model run with another model year, so a changed md5 stops the run and opens an issue; nothing is published. A maintainer reads the new record and paper, appends the run (md5s, model year, input years) to `REVIEWED_MODELS` in [`tools/gridfinder.py`](tools/gridfinder.py), merges that (CI passes, because the old run stays listed), and runs the workflow with `force`.
 4. **Rebuild.** On `force`, the reviewed files are downloaded (about 1 GB, serially, md5-checked) and all three collections are rebuilt: guards on the GeoPackage layer, columns, geometry types, ids and `source` values, and on the raster types and values; a pixel-for-pixel comparison of each COG with its source; the PMTiles, visual COGs, thumbnails, styles and metadata. A guard failure stops the run.
 5. **Publish.** The data, then the metadata, are uploaded with the portolan-mirrors org OIDC role (no stored secrets), and a separate job commits the new metadata and state to `main`. The record it replaced stays on Zenodo under its own DOI and becomes each collection's `predecessor-version` link.
 

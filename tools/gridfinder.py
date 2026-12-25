@@ -41,24 +41,36 @@ CITATION_PAPER = (
 
 # Collections and the files each one publishes under <collection>/.
 COLLECTIONS = ("grid", "low-voltage", "targets")
-# The model run these files come from, reviewed by hand against the paper.
-# MODEL_YEAR and INPUT_YEARS describe exactly the files in REVIEWED_MD5:
-# tools/sync.py stops on changed files, and tools/make_catalog.py refuses to
-# write the catalog for them, until a maintainer has read the new record and
-# paper, updated all three, and run `tools/sync.py --force`.
-MODEL_YEAR = 2019
-# The years of the inputs, quoted from Table 1 of the paper.
-INPUT_YEARS = ("OpenStreetMap road and electricity networks of 2019, VIIRS night-time "
-               "lights of 2017, GHS-POP population and GHS-SMOD urban extents of 2015, "
-               "World Bank electrification rates of 2016")
-REVIEWED_MD5 = {"grid.gpkg": "md5:e5d0e9bd8ce4de851e65c6adae1af386",
-                "lv.tif": "md5:d2e4e3078ab3d033e36b915824a93339",
-                "targets.tif": "md5:14ea25c90df810e9746838ff79b125cd"}
+# The model runs whose files were reviewed by hand against the record and
+# paper: their md5s, model year and input years (quoted from Table 1 of the
+# paper). tools/sync.py stops on files that match no entry, and
+# tools/make_catalog.py refuses to write the catalog for them. To accept a new
+# run, append an entry (keep the old one, so CI passes until the sync moves
+# tools/upstream.json), merge, and run the Sync workflow with `force`. The
+# hand-written guides name no model year, so nothing else goes stale.
+REVIEWED_MODELS = (
+    {"md5": {"grid.gpkg": "md5:e5d0e9bd8ce4de851e65c6adae1af386",
+             "lv.tif": "md5:d2e4e3078ab3d033e36b915824a93339",
+             "targets.tif": "md5:14ea25c90df810e9746838ff79b125cd"},
+     "model_year": 2019,
+     "input_years": ("OpenStreetMap road and electricity networks of 2019, VIIRS night-time "
+                     "lights of 2017, GHS-POP population and GHS-SMOD urban extents of 2015, "
+                     "World Bank electrification rates of 2016")},
+)
+
+
+def model_for(rec: dict) -> dict | None:
+    """The reviewed model run whose files are those of `rec`, or None."""
+    have = {k: rec["files"].get(k, {}).get("checksum") for k in SOURCE_FILES}
+    return next((m for m in REVIEWED_MODELS if m["md5"] == have), None)
 
 
 def unreviewed(rec: dict) -> list[str]:
-    """The source files of `rec` whose md5 is not the reviewed one."""
-    return [k for k, md5 in REVIEWED_MD5.items()
+    """The source files of `rec` that differ from the newest reviewed run
+    (empty when `rec` matches any reviewed run)."""
+    if model_for(rec):
+        return []
+    return [k for k, md5 in REVIEWED_MODELS[-1]["md5"].items()
             if rec["files"].get(k, {}).get("checksum") != md5]
 
 

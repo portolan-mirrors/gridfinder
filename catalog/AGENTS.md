@@ -7,9 +7,9 @@ Data 7, 19, 2020), or sits beside a query you can rerun. The root is
 
 ## What this catalog holds
 
-The gridfinder version is `gridfinder:version` on each collection; the model year is 2019 (Table 1 of the paper: OpenStreetMap networks of 2019,
-VIIRS night-time lights of 2017, GHS population and urban extents of 2015). Three collections,
-each a single file with no items:
+The gridfinder version is `gridfinder:version` on each collection, and the model year is
+`gridfinder:model_year` (each collection's README lists the years of the model's inputs, from
+Table 1 of the paper). Three collections, each a single file with no items:
 
 | Collection | File | What a value is |
 |---|---|---|

@@ -10,8 +10,8 @@ The record: "Binary raster showing locations predicted to be connected to distri
 The paper makes it from night-time lights:
 "twelve months of night-time lights imagery from VIIRS" are merged and filtered, then
 "A threshold is then applied to create a binary raster of electrification targets";
-"we settled on a value of 0.1". Table 1 of the paper gives the year of
-the night-time lights used as 2017.
+"we settled on a value of 0.1". The year of the night-time lights is in
+the collection README, from Table 1 of the paper.
 
 | Property | Value |
 |---|---|

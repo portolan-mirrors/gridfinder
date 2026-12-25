@@ -86,13 +86,38 @@ check("advance with the version list records a version published between two run
 
 def reviewed_rec(**md5) -> dict:
     files = {k: {"size": 1, "checksum": md5.get(k.split(".")[0], v)}
-             for k, v in gf.REVIEWED_MD5.items()}
+             for k, v in gf.REVIEWED_MODELS[-1]["md5"].items()}
     return {"record_id": "9", "version": "9", "files": files}
 
 
 check("changed files whose model year was not reviewed stop the sync",
       stops(lambda: sync.reviewed(reviewed_rec(lv="md5:ffff"))))
 check("the reviewed files pass", not stops(lambda: sync.reviewed(reviewed_rec())))
+
+import fetch  # noqa: E402
+
+
+def page(ids, nxt=None):
+    hits = [{"id": i, "files": [], "metadata": {"version": f"v{i}"}} for i in ids]
+    return {"hits": {"hits": hits}, "links": {"next": nxt} if nxt else {}}
+
+
+asked: list[str] = []
+pages = {"p2": page([1, 0])}
+
+
+def fake_get_json(url):
+    asked.append(url)
+    return pages.get(url) or page([3, 2], nxt="p2")
+
+
+real_get_json, fetch.get_json = fetch.get_json, fake_get_json
+try:
+    got = [v["record_id"] for v in fetch.versions("3")]
+finally:
+    fetch.get_json = real_get_json
+check("versions() asks a version record for pages of 25 and follows links.next",
+      got == ["3", "2", "1", "0"] and "/3/versions?size=25" in asked[0] and asked[1] == "p2")
 
 real = json.loads((ROOT / "tools" / "upstream.json").read_text())
 check("upstream.json records the three files with md5 and sha256",

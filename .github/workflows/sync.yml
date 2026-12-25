@@ -247,6 +247,6 @@ jobs:
           title="Sync failed"
           n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json number,title \
                 --jq "[.[] | select(.title == \"$title\")][0].number // empty")
-          body="The sync run failed: $RUN. A guard failure means the new gridfinder version changed shape (a licence other than CC BY 4.0, a missing file, a new grid layer or column, a new source value, other raster types or values): read the guard message, adapt tools/, then run Sync by hand."
+          body="The sync run failed: $RUN. If the log says the new record changes files that match no reviewed model run, that is expected for a new gridfinder model: read the new record and paper, append the run (md5s, model year, input years) to REVIEWED_MODELS in tools/gridfinder.py, merge, and run Sync with force. Otherwise, a guard failure means the new gridfinder version changed shape (a licence other than CC BY 4.0, a missing file, a new grid layer or column, a new source value, other raster types or values): read the guard message, adapt tools/, then run Sync by hand."
           if [ -n "$n" ]; then gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "$body"
           else gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"; fi

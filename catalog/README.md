@@ -18,4 +18,4 @@ Start with the [agent guide](AGENTS.md).
 
 ## How this mirror stays current
 
-A [scheduled workflow](https://github.com/portolan-mirrors/gridfinder/blob/main/.github/workflows/sync.yml) asks Zenodo once a week for the newest version of the gridfinder concept record ([10.5281/zenodo.3369106](https://doi.org/10.5281/zenodo.3369106)). A new version with changed files is rebuilt and republished; a new version with the same files updates the metadata only. See the [repository README](https://github.com/portolan-mirrors/gridfinder#how-this-mirror-stays-current).
+A [scheduled workflow](https://github.com/portolan-mirrors/gridfinder/blob/main/.github/workflows/sync.yml) asks Zenodo once a week for the newest version of the gridfinder concept record ([10.5281/zenodo.3369106](https://doi.org/10.5281/zenodo.3369106)). A new version with the same files updates the metadata only; a new version with changed files waits for a maintainer to review its model year, and is then rebuilt and republished. See the [repository README](https://github.com/portolan-mirrors/gridfinder#how-this-mirror-stays-current).
