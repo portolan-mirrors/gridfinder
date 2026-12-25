@@ -24,9 +24,9 @@ keep each upstream pixel value, nodata value and grid (lv.tif stays in World
 Mollweide, targets.tif in WGS 84). The visual COGs are pictures for maps.
 
 Every output is written and checked under <work>/tmp, and moves into
-<work>/publish only after all of its collection's guards pass, so a failed
-run leaves the previous files, and nothing half-built, where
-tools/upload_data.py looks.
+<work>/publish (and the report is written) only after the guards of every
+requested collection pass, so a failed run leaves the previous files and
+report, and nothing half-built, where tools/upload_data.py looks.
 
 Guards: each raw file's md5 equals the one tools/upstream.json records for the
 mirrored record (so a build cannot label new files with an old record); the
@@ -54,6 +54,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import gridfinder as gf  # noqa: E402
+from fetch import md5_file  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 REPORT = ROOT / "tools" / "build_report.json"
@@ -71,14 +72,6 @@ def file_multihash(path: Path) -> str:
         for chunk in iter(lambda: f.read(1 << 22), b""):
             h.update(chunk)
     return "1220" + h.hexdigest()
-
-
-def md5_file(path: Path) -> str:
-    h = hashlib.md5()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 22), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def q(path: Path) -> str:
@@ -140,7 +133,7 @@ def grid_guards(con, gpkg: Path) -> dict:
     return {"rows_read": n}
 
 
-def build_grid(con, raw: Path, pub: Path, tmp: Path) -> dict:
+def build_grid(con, raw: Path, pub: Path, tmp: Path) -> tuple[dict, dict[Path, Path]]:
     gpkg = raw / "grid.gpkg"
     guard = grid_guards(con, gpkg)
     dst = pub / gf.GRID_PARQUET
@@ -184,8 +177,7 @@ def build_grid(con, raw: Path, pub: Path, tmp: Path) -> dict:
     info = {"rows": n_out, "bbox": [round(v, 6) for v in ext], "by_source": by_source,
             "length_km_range": [lmin, lmax], "schema": schema,
             "parquet": fileinfo(tmp_out), "pmtiles": tiles}
-    promote({tmp_out: dst, tiles_tmp: pub / gf.GRID_PMTILES})
-    return info
+    return info, {tmp_out: dst, tiles_tmp: pub / gf.GRID_PMTILES}
 
 
 def build_tiles(con, parquet: Path, tmp: Path) -> tuple[Path, dict]:
@@ -343,11 +335,10 @@ def classify(src: Path, dst: Path, classes, colours: list[str], threads: int) ->
 
 
 def visual_cog(class_tif: Path, out: Path, zoom: int, threads: int) -> None:
-    """(out is a staging path under <work>/tmp.)"""
     """A paletted class raster -> Web Mercator COG on the GoogleMapsCompatible
     grid at `zoom`, nearest-neighbour warp, MODE overviews (a coarse cell
     takes the most common class among its valid pixels, so sparse classes
-    stay visible at low zoom)."""
+    stay visible at low zoom). out is a staging path under <work>/tmp."""
     gdal("gdal_translate", "-q", "-of", "COG", "-stats", "-co", "TILING_SCHEME=GoogleMapsCompatible",
          "-co", f"ZOOM_LEVEL={zoom}", "-co", "WARP_RESAMPLING=NEAREST",
          "-co", "OVERVIEW_RESAMPLING=MODE", "-co", "COMPRESS=DEFLATE",
@@ -390,7 +381,7 @@ def same_values(a: Path, b: Path, threads: int) -> None:
         raise SystemExit(f"guard: {diff} pixels of {b} differ from {a}")
 
 
-def build_lv(raw: Path, pub: Path, tmp: Path, threads: int) -> dict:
+def build_lv(raw: Path, pub: Path, tmp: Path, threads: int) -> tuple[dict, dict[Path, Path]]:
     import numpy as np
     import rasterio
 
@@ -424,11 +415,10 @@ def build_lv(raw: Path, pub: Path, tmp: Path, threads: int) -> dict:
     info = {"data": raster_info(out), "visual": raster_info(vis),
             "quantiles": quant, "class_pixels": counts,
             "valid_pixels": int(sum(counts.values()))}
-    promote({out: pub / gf.LV_COG, vis: pub / gf.LV_VISUAL})
-    return info
+    return info, {out: pub / gf.LV_COG, vis: pub / gf.LV_VISUAL}
 
 
-def build_targets(raw: Path, pub: Path, tmp: Path, threads: int) -> dict:
+def build_targets(raw: Path, pub: Path, tmp: Path, threads: int) -> tuple[dict, dict[Path, Path]]:
     import numpy as np
     import rasterio
 
@@ -453,8 +443,7 @@ def build_targets(raw: Path, pub: Path, tmp: Path, threads: int) -> dict:
     cls.unlink()
     info = {"data": raster_info(out), "visual": raster_info(vis),
             "target_pixels": int(hist[1]), "class_pixels": counts}
-    promote({out: pub / gf.TARGETS_COG, vis: pub / gf.TARGETS_VISUAL})
-    return info
+    return info, {out: pub / gf.TARGETS_COG, vis: pub / gf.TARGETS_VISUAL}
 
 
 def main() -> int:
@@ -487,16 +476,25 @@ def main() -> int:
                              "run tools/sync.py, which moves upstream.json and the raw files "
                              "together")
         sources[coll] = {"file": name, "checksum": md5}
+    # Build and guard every requested collection under tmp first; only then
+    # move the files into publish/ and write the report, so a failure in any
+    # collection leaves publish/ and the report as they were.
+    moves: dict[Path, Path] = {}
     if "grid" in only:
         con = connect(a.memory, a.threads, tmp)
-        report["grid"] = {**build_grid(con, raw, pub, tmp), "source": sources["grid"]}
+        info, mv = build_grid(con, raw, pub, tmp)
         con.close()
+        report["grid"] = {**info, "source": sources["grid"]}
+        moves.update(mv)
     if "low-voltage" in only:
-        report["low-voltage"] = {**build_lv(raw, pub, tmp, a.threads),
-                                 "source": sources["low-voltage"]}
+        info, mv = build_lv(raw, pub, tmp, a.threads)
+        report["low-voltage"] = {**info, "source": sources["low-voltage"]}
+        moves.update(mv)
     if "targets" in only:
-        report["targets"] = {**build_targets(raw, pub, tmp, a.threads),
-                             "source": sources["targets"]}
+        info, mv = build_targets(raw, pub, tmp, a.threads)
+        report["targets"] = {**info, "source": sources["targets"]}
+        moves.update(mv)
+    promote(moves)
     REPORT.write_text(json.dumps(report, indent=1) + "\n")
     shutil.rmtree(tmp, ignore_errors=True)
     print(f"wrote {REPORT.relative_to(ROOT)}")
