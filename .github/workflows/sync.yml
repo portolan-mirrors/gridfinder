@@ -1,0 +1,250 @@
+name: Sync
+
+# Keeps the mirror in step with the newest gridfinder version on Zenodo. See
+# "How this mirror stays current" in README.md and the docstring of
+# tools/sync.py.
+#
+# sync:   one request to Zenodo's API for the newest version of the
+#         gridfinder concept record, compared with tools/upstream.json (record
+#         id and the md5 of grid.gpkg, lv.tif and targets.tif). Nothing moved:
+#         the run ends there and writes nothing. A new record with the same
+#         files: regenerate and publish the metadata only. Changed files:
+#         download about 1 GB, rebuild the three collections, gate them, and
+#         publish data then metadata with the org-wide OIDC role.
+# commit: a separate job with contents: write and no cloud credentials
+#         commits the regenerated metadata and the state files.
+# report: opens or comments on one issue when a run fails.
+
+on:
+  schedule:
+    # gridfinder has had three versions (2019-08-15 twice, 2020-01-16) and
+    # none since. A weekly check costs one API request and catches a new
+    # version within a week.
+    - cron: "41 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Rebuild the data from the newest record even if nothing moved"
+        type: boolean
+        default: false
+      dry_run:
+        description: "Report what changed and stop before downloading"
+        type: boolean
+        default: false
+
+# One writer at a time: a sync never overlaps a metadata publish. A dry run
+# writes nothing, so it waits in its own group and can never cancel a queued
+# publish (GitHub keeps one pending run per group and cancels the older).
+concurrency:
+  group: ${{ inputs.dry_run && 'sync-dry-run' || 'publish' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    # 24.04 ships GDAL 3.8, the version the published COGs were built with.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    permissions:
+      contents: read
+      id-token: write
+      actions: write
+    outputs:
+      changed: ${{ steps.sync.outputs.changed }}
+      data: ${{ steps.sync.outputs.data }}
+      sha: ${{ steps.base.outputs.sha }}
+    steps:
+      # The branch tip when the job starts, not the event's commit, so a
+      # re-run or a queued sync sees every commit that landed before it.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: false
+
+      - name: Record the commit this run builds on
+        id: base
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.14"
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "26"
+          package-manager-cache: false
+
+      # GitHub disables a schedule after 60 days with no repository activity.
+      # gridfinder versions are years apart, so the quiet weekly runs
+      # re-enable both schedules through the API.
+      - name: Keep the schedules alive
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow enable sync.yml --repo "${{ github.repository }}"
+          gh workflow enable docs-check.yml --repo "${{ github.repository }}"
+
+      - name: Install the gates and the publisher
+        run: |
+          python -m pip install -r requirements.txt pyflakes 'rashid>=0.5.2,<0.6.0'
+          npm install --global stac-node-validator@2.0.0
+
+      - name: Probe
+        id: probe
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          # Without pipefail a failing probe would pass through tee as a
+          # quiet week, and the report job would never run.
+          set -o pipefail
+          args=(--work "$RUNNER_TEMP/work" --dry-run)
+          if [ "$FORCE" = "true" ]; then args+=(--force); fi
+          python3 tools/sync.py "${args[@]}" | tee "$RUNNER_TEMP/probe.txt"
+          if grep -q '^dry run: would rebuild the data' "$RUNNER_TEMP/probe.txt"; then
+            echo "due=data" >> "$GITHUB_OUTPUT"
+          elif grep -q '^dry run: would' "$RUNNER_TEMP/probe.txt"; then
+            echo "due=metadata" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install the build tools
+        if: steps.probe.outputs.due == 'data' && inputs.dry_run != true
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q gdal-bin build-essential libsqlite3-dev zlib1g-dev
+          python -m pip install uv && uv tool install --python 3.12 geoparquet-io==1.8.0
+          # v2.82.0 has no tag upstream (the newest tag is 2.79.0); pin its commit.
+          git clone -q https://github.com/felt/tippecanoe /tmp/tippecanoe
+          git -C /tmp/tippecanoe checkout -q a888304b19cf1ed144341a8218a9421f47248d4e
+          grep -q '"v2.82.0"' /tmp/tippecanoe/version.hpp
+          make -C /tmp/tippecanoe -j4 tippecanoe && sudo cp /tmp/tippecanoe/tippecanoe /usr/local/bin/
+          df -h "$RUNNER_TEMP"
+
+      - name: Download and rebuild
+        id: sync
+        if: steps.probe.outputs.due != '' && inputs.dry_run != true
+        env:
+          FORCE: ${{ inputs.force }}
+          GDAL_CACHEMAX: "2048"
+        run: |
+          args=(--work "$RUNNER_TEMP/work" --memory 8GB --threads 4)
+          if [ "$FORCE" = "true" ]; then args+=(--force); fi
+          python3 tools/sync.py "${args[@]}"
+
+      - name: Gate the regenerated catalog
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          CI_LIGHT: "1"
+        run: |
+          python3 tests/run_all.py
+          QUOTE_SOURCES_DIR="$RUNNER_TEMP/work/raw" python3 tests/test_quotes.py
+
+      - name: Gate the rebuilt data
+        if: steps.sync.outputs.data == 'true'
+        run: |
+          LAYOUT_DATA_DIR="$RUNNER_TEMP/work/publish" python3 tests/test_layout.py
+          QUERY_DATA_DIR="$RUNNER_TEMP/work/publish" python3 tests/test_queries.py
+
+      # Saved before any upload, so a run that fails part-way still leaves the
+      # metadata it was publishing.
+      - name: Save the metadata for the commit job and for recovery
+        if: steps.sync.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: synced-metadata
+          path: |
+            catalog/
+            tools/upstream.json
+            tools/build_report.json
+
+      # Only main publishes. GitHub compares strings in `if:` without case,
+      # so the check is in the shell.
+      - name: Refuse to publish from a branch
+        if: steps.sync.outputs.changed == 'true'
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "sync publishes only from main, not $GITHUB_REF"; exit 1
+          fi
+
+      # The checked-in config publishes through data.source.coop with the
+      # maintainer's Source Cooperative login. CI writes the same objects
+      # through the bucket behind it, with the org-wide role.
+      - name: Point the publisher at the bucket behind Source Cooperative
+        if: steps.sync.outputs.changed == 'true'
+        run: |
+          sed -i 's#^write_prefix: .*#write_prefix: s3://us-west-2.opendata.source.coop/portolan-mirrors/gridfinder#' catalog.publish.yaml
+          sed -i '/^profile:/d' catalog.publish.yaml
+
+      - name: Assume the Source Cooperative write role
+        if: steps.sync.outputs.changed == 'true'
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          role-to-assume: arn:aws:iam::939788573396:role/source-coop-portolan-mirrors
+          role-session-name: ${{ github.event.repository.name }}-${{ github.run_id }}
+          aws-region: us-west-2
+
+      # The data first, then the metadata that points at it. --force: a
+      # rebuilt file can keep its size, and the uploader skips a multipart
+      # object of unchanged size.
+      - name: Upload the data
+        if: steps.sync.outputs.data == 'true'
+        run: python3 tools/upload_data.py --confirm --force --data-dir "$RUNNER_TEMP/work/publish"
+
+      - name: Publish the metadata
+        if: steps.sync.outputs.changed == 'true'
+        run: python3 tools/publish.py --confirm
+
+  commit:
+    needs: sync
+    if: needs.sync.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      # The commit the sync built on, so the artifact's catalog/ replaces
+      # only what the sync saw; then rebase onto main.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.sync.outputs.sha }}
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: synced-metadata
+
+      - name: Commit the synced metadata
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog tools/upstream.json tools/build_report.json
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          rec=$(python3 -c "import json; r=json.load(open('tools/upstream.json'))['record']; print(r['version'], 'record', r['record_id'])")
+          git commit -m "chore(sync): publish gridfinder $rec"
+          # main may have moved during the run; put the sync commit on top of
+          # it. A conflict means someone edited a generated file by hand: the
+          # job fails and the saved metadata stays on the run page.
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+  report:
+    needs: [sync, commit]
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the sync failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Sync failed"
+          n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json number,title \
+                --jq "[.[] | select(.title == \"$title\")][0].number // empty")
+          body="The sync run failed: $RUN. A guard failure means the new gridfinder version changed shape (a licence other than CC BY 4.0, a missing file, a new grid layer or column, a new source value, other raster types or values): read the guard message, adapt tools/, then run Sync by hand."
+          if [ -n "$n" ]; then gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"; fi
