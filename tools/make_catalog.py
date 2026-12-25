@@ -759,7 +759,7 @@ def root_readme(rec: dict) -> str:
 
 {nav_markdown('catalog.json')}
 
-A Portolan mirror of [gridfinder]({gf.SITE}), the predicted global power grid of Arderne, Zorn, Nicolas and Koks ([Scientific Data, 2020]({gf.PAPER_URL})), version {rec['version']} ([DOI {rec['doi']}]({doi_url(rec)})), published on [Zenodo]({record_page(rec)}) on {rec['publication_date']}. The model year is {MODEL_YEAR}: Table 1 of the paper lists the inputs as {INPUT_YEARS}. The paper's abstract: "Using state-of-the-art algorithms in geospatial data analysis, we create a first composite map of the global power system with an open license."
+A Portolan mirror of [gridfinder]({gf.SITE}), the predicted global power grid of Arderne, Zorn, Nicolas and Koks ([Scientific Data, 2020]({gf.PAPER_URL})), version {rec['version']} ([DOI {rec['doi']}]({doi_url(rec)})), published on [Zenodo]({record_page(rec)}) on {rec['publication_date']}. The model year is {MODEL_YEAR}: among the inputs in Table 1 of the paper are {INPUT_YEARS}. The paper's abstract: "Using state-of-the-art algorithms in geospatial data analysis, we create a first composite map of the global power system with an open license."
 
 | Collection | Id | Format |
 |---|---|---|
