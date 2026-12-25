@@ -1,39 +1,109 @@
 {
-  "type": "Catalog",
-  "stac_version": "1.1.0",
-  "stac_extensions": [
-    "https://schemas.portolan-sdi.org/portolan/v0.2.0/schema.json"
-  ],
-  "id": "example-catalog",
-  "title": "Example Catalog",
-  "description": "TODO(setup): one or two sentences saying what this catalog holds, who produced the data, and who it is for. A person and an agent both read this first.",
-  "links": [
-    {
-      "rel": "root",
-      "href": "./catalog.json",
-      "type": "application/json"
-    },
-    {
-      "rel": "describedby",
-      "href": "./README.md",
-      "type": "text/markdown",
-      "title": "Catalog README"
-    },
-    {
-      "rel": "agents",
-      "href": "./AGENTS.md",
-      "type": "text/markdown",
-      "title": "Catalog agent guide"
-    },
-    {
-      "rel": "vcs",
-      "href": "https://github.com/TODO(setup)",
-      "title": "Source repository"
-    },
-    {
-      "rel": "issues",
-      "href": "https://github.com/TODO(setup)/issues",
-      "title": "Issue tracker"
-    }
-  ]
+ "type": "Catalog",
+ "stac_version": "1.1.0",
+ "stac_extensions": [
+  "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json"
+ ],
+ "id": "gridfinder",
+ "title": "gridfinder: predicted global power grid",
+ "description": "Mirror of [gridfinder](https://gridfinder.org) version 1.1.1, the predicted global power grid (Arderne et al. 2020, model year 2019): medium- and high-voltage lines, predicted and from OpenStreetMap, as GeoParquet with map tiles; predicted low-voltage infrastructure and electrification targets as cloud-optimized GeoTIFFs. Produced by authors at the World Bank Group and the University of Oxford; CC BY 4.0. Start with the [agent guide](AGENTS.md).",
+ "updated": "2026-12-25T14:12:00Z",
+ "links": [
+  {
+   "rel": "root",
+   "href": "./catalog.json",
+   "type": "application/json",
+   "title": "gridfinder: predicted global power grid"
+  },
+  {
+   "rel": "self",
+   "href": "https://data.source.coop/portolan-mirrors/gridfinder/catalog.json",
+   "type": "application/json",
+   "title": "gridfinder: predicted global power grid"
+  },
+  {
+   "rel": "describedby",
+   "href": "./README.md",
+   "type": "text/markdown",
+   "title": "Catalog README"
+  },
+  {
+   "rel": "agents",
+   "href": "./AGENTS.md",
+   "type": "text/markdown",
+   "title": "Catalog agent guide"
+  },
+  {
+   "rel": "icon",
+   "href": "./_assets/icon.png",
+   "type": "image/png",
+   "title": "Predicted power lines (drawn for this mirror, not a gridfinder logo)"
+  },
+  {
+   "rel": "via",
+   "href": "https://zenodo.org/records/3628142",
+   "type": "text/html",
+   "title": "Zenodo record 3628142: gridfinder 1.1.1 (original source)"
+  },
+  {
+   "rel": "cite-as",
+   "href": "https://doi.org/10.5281/zenodo.3628142",
+   "type": "text/html",
+   "title": "DOI of gridfinder 1.1.1 on Zenodo"
+  },
+  {
+   "rel": "describedby",
+   "href": "https://doi.org/10.1038/s41597-019-0347-4",
+   "type": "text/html",
+   "title": "Data descriptor: Arderne et al. (2020), Scientific Data 7, 19"
+  },
+  {
+   "rel": "license",
+   "href": "https://creativecommons.org/licenses/by/4.0/",
+   "type": "text/html",
+   "title": "Creative Commons Attribution 4.0 (CC BY 4.0)"
+  },
+  {
+   "rel": "child",
+   "href": "./grid/collection.json",
+   "type": "application/json",
+   "title": "gridfinder power lines (predicted and OpenStreetMap)"
+  },
+  {
+   "rel": "child",
+   "href": "./low-voltage/collection.json",
+   "type": "application/json",
+   "title": "gridfinder low-voltage infrastructure (km per 250 m cell)"
+  },
+  {
+   "rel": "child",
+   "href": "./targets/collection.json",
+   "type": "application/json",
+   "title": "gridfinder electrification targets"
+  },
+  {
+   "rel": "alternate",
+   "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/gridfinder/catalog.json",
+   "type": "text/html",
+   "title": "gridfinder: predicted global power grid in the Portolan data browser"
+  },
+  {
+   "rel": "vcs",
+   "href": "https://github.com/portolan-mirrors/gridfinder",
+   "type": "text/html",
+   "title": "Source repository"
+  },
+  {
+   "rel": "issues",
+   "href": "https://github.com/portolan-mirrors/gridfinder/issues",
+   "type": "text/html",
+   "title": "Issue tracker"
+  },
+  {
+   "rel": "about",
+   "href": "https://source.coop/portolan-mirrors/gridfinder",
+   "type": "text/html",
+   "title": "Hosting page on Source Cooperative"
+  }
+ ]
 }

@@ -1,0 +1,342 @@
+{
+ "type": "Collection",
+ "stac_version": "1.1.0",
+ "stac_extensions": [
+  "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+  "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+  "https://stac-extensions.github.io/scientific/v1.0.0/schema.json",
+  "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/raster/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/classification/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/render/v2.0.0/schema.json"
+ ],
+ "id": "targets",
+ "title": "gridfinder electrification targets",
+ "description": "The electrification targets of [gridfinder](https://gridfinder.org) version 1.1.1: the 15 arc-second cells the model predicts to be connected to the distribution grid, derived from night-time lights, as a cloud-optimized GeoTIFF with a Web Mercator picture for maps. Read the [agent guide](AGENTS.md).",
+ "keywords": [
+  "gridfinder",
+  "electrification",
+  "night-time lights",
+  "energy access",
+  "electricity access",
+  "power grid",
+  "global"
+ ],
+ "license": "CC-BY-4.0",
+ "providers": [
+  {
+   "name": "gridfinder authors: Christopher Arderne, Claire Nicolas (World Bank Group), Conrad Zorn and Elco E. Koks (University of Oxford)",
+   "description": "Produced the gridfinder model and its global outputs, published on Zenodo under CC BY 4.0 and described in Arderne et al. (2020), Scientific Data.",
+   "roles": [
+    "producer",
+    "licensor"
+   ],
+   "url": "https://gridfinder.org"
+  },
+  {
+   "name": "Portolan Mirrors",
+   "description": "Downloads the three files from Zenodo, converts the lines to GeoParquet with PMTiles and the two rasters to cloud-optimized GeoTIFFs, adds map pictures, styles and documentation, and hosts the mirror on Source Cooperative.",
+   "roles": [
+    "processor",
+    "host"
+   ],
+   "url": "https://source.coop/portolan-mirrors/gridfinder",
+   "email": "nissim@radiant.earth"
+  }
+ ],
+ "attribution": "gridfinder: Arderne, C., Zorn, C., Nicolas, C. & Koks, E. E. (2020), Predictive mapping of the global power system using open data, Scientific Data 7, 19; data on Zenodo, doi:10.5281/zenodo.3369106. CC BY 4.0. Lines tagged openstreetmap: (c) OpenStreetMap contributors.",
+ "updated": "2026-12-25T14:12:00Z",
+ "sci:doi": "10.5281/zenodo.3628142",
+ "sci:citation": "Arderne, C., Zorn, C., Nicolas, C. & Koks, E. E. Predictive mapping of the global power system using open data. Sci Data 7, 19 (2020). https://doi.org/10.1038/s41597-019-0347-4",
+ "sci:publications": [
+  {
+   "doi": "10.1038/s41597-019-0347-4",
+   "citation": "Arderne, C., Zorn, C., Nicolas, C. & Koks, E. E. Predictive mapping of the global power system using open data. Sci Data 7, 19 (2020). https://doi.org/10.1038/s41597-019-0347-4"
+  }
+ ],
+ "gridfinder:version": "1.1.1",
+ "gridfinder:zenodo_record": "3628142",
+ "gridfinder:concept_doi": "10.5281/zenodo.3369106",
+ "gridfinder:model_year": 2019,
+ "gridfinder:source_updated": "2020-01-16",
+ "processing_notes": "Downloaded from Zenodo record 3628142 (gridfinder 1.1.1, published 2020-01-16), md5-checked against the record, by [tools/fetch.py](https://github.com/portolan-mirrors/gridfinder/blob/main/tools/fetch.py); converted by [tools/build_data.py](https://github.com/portolan-mirrors/gridfinder/blob/main/tools/build_data.py). targets.tif rewritten as a COG with GDAL (DEFLATE, 512 px blocks, nearest overviews, statistics); every pixel compared with the source. The visual COG warps it to the Web Mercator GoogleMapsCompatible grid (nearest neighbour, mode overviews).",
+ "extent": {
+  "spatial": {
+   "bbox": [
+    [
+     -178.277083,
+     -55.972918,
+     178.618753,
+     75.002083
+    ]
+   ]
+  },
+  "temporal": {
+   "interval": [
+    [
+     "2019-01-01T00:00:00Z",
+     "2019-12-31T23:59:59Z"
+    ]
+   ]
+  }
+ },
+ "assets": {
+  "data": {
+   "href": "./targets.tif",
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+   "roles": [
+    "data"
+   ],
+   "title": "Electrification targets, COG (WGS 84, 15 arc-seconds)",
+   "description": "targets.tif as a cloud-optimized GeoTIFF: the same grid of 1/240 degree cells and the same values, 1 where a cell is predicted to be connected to the distribution grid; 0 is nodata (every other cell). Internal overviews are nearest-neighbour.",
+   "proj:shape": [
+    31434,
+    85655
+   ],
+   "proj:transform": [
+    0.0041666667,
+    0.0,
+    -178.27708331954997,
+    0.0,
+    -0.0041666667,
+    75.00208333335
+   ],
+   "proj:bbox": [
+    -178.277083,
+    -55.972918,
+    178.618753,
+    75.002083
+   ],
+   "proj:code": "EPSG:4326",
+   "raster:sampling": "area",
+   "gsd": 463,
+   "data_type": "uint8",
+   "nodata": 0,
+   "classification:classes": [
+    {
+     "value": 0,
+     "name": "nodata",
+     "title": "Not a target (nodata)",
+     "nodata": true
+    },
+    {
+     "value": 1,
+     "name": "target",
+     "title": "Electrification target",
+     "description": "Cell predicted to be connected to the distribution grid",
+     "color_hint": "862e9c"
+    }
+   ],
+   "file:size": 17599244,
+   "file:checksum": "1220de079b89b5ca0743ad074368bd6810c8e6f5540a0a449cae54817fe8a718a2bc"
+  },
+  "visual": {
+   "href": "./targets-visual.tif",
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+   "roles": [
+    "visual",
+    "overview"
+   ],
+   "title": "Electrification targets, paletted Web Mercator COG (picture for maps)",
+   "description": "The targets as a paletted 8-bit COG on the Web Mercator GoogleMapsCompatible grid at zoom 9 (306 m pixels at the equator), nearest-neighbour from the 15 arc-second cells, in #862e9c; other cells are transparent. Its overviews mark a coarse cell as a target when targets are the most common valid value in it, so every coarse cell with a target shows at low zoom: the picture exaggerates sparse targets there.",
+   "datetime": "2019-07-01T00:00:00Z",
+   "proj:shape": [
+    67328,
+    130304
+   ],
+   "proj:transform": [
+    305.748113140705,
+    0.0,
+    -19880965.308861203,
+    0.0,
+    -305.748113140705,
+    12993071.816027401
+   ],
+   "proj:bbox": [
+    -19880965.308861,
+    -7592337.14551,
+    19959236.825825,
+    12993071.816027
+   ],
+   "proj:code": "EPSG:3857",
+   "raster:sampling": "area",
+   "data_type": "uint8",
+   "nodata": 0,
+   "classification:classes": [
+    {
+     "value": 0,
+     "name": "nodata",
+     "title": "No data",
+     "nodata": true
+    },
+    {
+     "value": 1,
+     "name": "target",
+     "title": "Electrification target",
+     "description": "Cell predicted to be connected to the distribution grid",
+     "color_hint": "862e9c"
+    }
+   ],
+   "file:size": 48704997,
+   "file:checksum": "1220e787f16f53df2b949bb21110fe759a7baacf457c488012ce22cc3a490410ac23"
+  },
+  "source": {
+   "href": "https://zenodo.org/api/records/3628142/files/targets.tif/content",
+   "type": "image/tiff; application=geotiff",
+   "roles": [
+    "source"
+   ],
+   "title": "targets.tif on Zenodo (upstream source)",
+   "description": "The publisher's GeoTIFF (LZW, WGS 84) this collection is converted from.",
+   "file:size": 28981506,
+   "file:checksum": "122075700752011427a2016a664c0e9e622bf8c895ef071c800e49ac095fff1df788"
+  },
+  "style-default": {
+   "href": "./styles/default.json",
+   "type": "application/vnd.mapbox.style+json",
+   "title": "Electrification targets",
+   "description": "Electrification target cells in #862e9c from the paletted visual COG; other cells are transparent.",
+   "roles": [
+    "style",
+    "default"
+   ],
+   "file:size": 768,
+   "file:checksum": "12205939628f768570c7ae8fed1a8b26e74138273160d00444a841bd7baa995163da"
+  },
+  "thumbnail": {
+   "href": "./thumbnail.png",
+   "type": "image/png",
+   "title": "gridfinder electrification targets: Nigeria and its neighbours",
+   "description": "The default style over Nigeria and its neighbours, on the Esri World Light Gray Base basemap (Esri, HERE, Garmin, (c) OpenStreetMap contributors), rendered by tools/thumbnail.py.",
+   "roles": [
+    "thumbnail"
+   ],
+   "file:size": 202479,
+   "file:checksum": "122061e638800482bb611ee35e3aadebd8043a1aa86563e5bdc05f56b848430dcf77"
+  }
+ },
+ "links": [
+  {
+   "rel": "root",
+   "href": "../catalog.json",
+   "type": "application/json",
+   "title": "gridfinder: predicted global power grid"
+  },
+  {
+   "rel": "parent",
+   "href": "../catalog.json",
+   "type": "application/json",
+   "title": "gridfinder: predicted global power grid"
+  },
+  {
+   "rel": "self",
+   "href": "https://data.source.coop/portolan-mirrors/gridfinder/targets/collection.json",
+   "type": "application/json",
+   "title": "gridfinder electrification targets"
+  },
+  {
+   "rel": "describedby",
+   "href": "./README.md",
+   "type": "text/markdown",
+   "title": "Collection README"
+  },
+  {
+   "rel": "agents",
+   "href": "./AGENTS.md",
+   "type": "text/markdown",
+   "title": "Collection agent guide"
+  },
+  {
+   "rel": "via",
+   "href": "https://zenodo.org/records/3628142",
+   "type": "text/html",
+   "title": "Zenodo record 3628142: gridfinder 1.1.1 (original source)"
+  },
+  {
+   "rel": "cite-as",
+   "href": "https://doi.org/10.5281/zenodo.3628142",
+   "type": "text/html",
+   "title": "DOI of gridfinder 1.1.1 on Zenodo"
+  },
+  {
+   "rel": "describedby",
+   "href": "https://doi.org/10.1038/s41597-019-0347-4",
+   "type": "text/html",
+   "title": "Data descriptor: Arderne et al. (2020), Scientific Data 7, 19"
+  },
+  {
+   "rel": "license",
+   "href": "https://creativecommons.org/licenses/by/4.0/",
+   "type": "text/html",
+   "title": "Creative Commons Attribution 4.0 (CC BY 4.0)"
+  },
+  {
+   "rel": "related",
+   "href": "https://github.com/carderne/gridfinder",
+   "type": "text/html",
+   "title": "gridfinder source code (GitHub)"
+  },
+  {
+   "rel": "predecessor-version",
+   "href": "https://zenodo.org/records/3538890",
+   "type": "text/html",
+   "title": "Earlier gridfinder version on Zenodo: record 3538890, 1.1.0, 2019-08-15"
+  },
+  {
+   "rel": "related",
+   "href": "https://zenodo.org/records/3369107",
+   "type": "text/html",
+   "title": "Earlier gridfinder version on Zenodo: record 3369107, 1.0.0, 2019-08-15"
+  },
+  {
+   "rel": "alternate",
+   "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/gridfinder/targets/collection.json",
+   "type": "text/html",
+   "title": "gridfinder electrification targets in the Portolan data browser"
+  },
+  {
+   "rel": "vcs",
+   "href": "https://github.com/portolan-mirrors/gridfinder",
+   "type": "text/html",
+   "title": "Source repository"
+  },
+  {
+   "rel": "issues",
+   "href": "https://github.com/portolan-mirrors/gridfinder/issues",
+   "type": "text/html",
+   "title": "Issue tracker"
+  },
+  {
+   "rel": "about",
+   "href": "https://source.coop/portolan-mirrors/gridfinder",
+   "type": "text/html",
+   "title": "Hosting page on Source Cooperative"
+  }
+ ],
+ "summaries": {
+  "gsd": [
+   463
+  ]
+ },
+ "renders": {
+  "targets": {
+   "title": "Electrification targets",
+   "assets": [
+    "visual",
+    "data"
+   ],
+   "bidx": [
+    1
+   ],
+   "nodata": 0,
+   "colormap": {
+    "1": [
+     134,
+     46,
+     156,
+     255
+    ]
+   }
+  }
+ }
+}

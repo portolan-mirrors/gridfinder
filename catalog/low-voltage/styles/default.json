@@ -1,0 +1,27 @@
+{
+ "version": 8,
+ "name": "gridfinder low-voltage: Low-voltage km per cell, seven classes",
+ "metadata": {
+  "portolan:collection": "low-voltage",
+  "description": "The low-voltage classes (under 0.25 km, 0.25 to 0.5 km, 0.5 to 1 km, 1 to 2 km, 2 to 4 km, 4 to 8 km, 8 km and more of line per 250 m cell), yellow to dark red, from the paletted visual COG; cells with no predicted low-voltage line are transparent.",
+  "portolan:description": "The low-voltage classes (under 0.25 km, 0.25 to 0.5 km, 0.5 to 1 km, 1 to 2 km, 2 to 4 km, 4 to 8 km, 8 km and more of line per 250 m cell), yellow to dark red, from the paletted visual COG; cells with no predicted low-voltage line are transparent."
+ },
+ "sources": {
+  "low-voltage": {
+   "type": "raster",
+   "tileSize": 256,
+   "url": "cog://https://data.source.coop/portolan-mirrors/gridfinder/low-voltage/lv-visual.tif",
+   "attribution": "gridfinder (Arderne et al. 2020), CC BY 4.0"
+  }
+ },
+ "layers": [
+  {
+   "id": "low-voltage-classes",
+   "type": "raster",
+   "source": "low-voltage",
+   "paint": {
+    "raster-resampling": "nearest"
+   }
+  }
+ ]
+}

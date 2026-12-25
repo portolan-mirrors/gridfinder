@@ -1,0 +1,516 @@
+{
+ "type": "Collection",
+ "stac_version": "1.1.0",
+ "stac_extensions": [
+  "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+  "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+  "https://stac-extensions.github.io/scientific/v1.0.0/schema.json",
+  "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/raster/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/classification/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/render/v2.0.0/schema.json"
+ ],
+ "id": "low-voltage",
+ "title": "gridfinder low-voltage infrastructure (km per 250 m cell)",
+ "description": "Predicted low-voltage (below 1 kV) infrastructure from [gridfinder](https://gridfinder.org) version 1.1.1: kilometres of low-voltage line in each 250 m cell of a World Mollweide grid, as a cloud-optimized GeoTIFF, with a classed Web Mercator picture for maps. Read the [agent guide](AGENTS.md) before you sum it.",
+ "keywords": [
+  "gridfinder",
+  "low voltage",
+  "electricity distribution",
+  "energy access",
+  "electrification",
+  "power grid",
+  "infrastructure",
+  "global"
+ ],
+ "license": "CC-BY-4.0",
+ "providers": [
+  {
+   "name": "gridfinder authors: Christopher Arderne, Claire Nicolas (World Bank Group), Conrad Zorn and Elco E. Koks (University of Oxford)",
+   "description": "Produced the gridfinder model and its global outputs, published on Zenodo under CC BY 4.0 and described in Arderne et al. (2020), Scientific Data.",
+   "roles": [
+    "producer",
+    "licensor"
+   ],
+   "url": "https://gridfinder.org"
+  },
+  {
+   "name": "Portolan Mirrors",
+   "description": "Downloads the three files from Zenodo, converts the lines to GeoParquet with PMTiles and the two rasters to cloud-optimized GeoTIFFs, adds map pictures, styles and documentation, and hosts the mirror on Source Cooperative.",
+   "roles": [
+    "processor",
+    "host"
+   ],
+   "url": "https://source.coop/portolan-mirrors/gridfinder",
+   "email": "nissim@radiant.earth"
+  }
+ ],
+ "attribution": "gridfinder: Arderne, C., Zorn, C., Nicolas, C. & Koks, E. E. (2020), Predictive mapping of the global power system using open data, Scientific Data 7, 19; data on Zenodo, doi:10.5281/zenodo.3369106. CC BY 4.0. Lines tagged openstreetmap: (c) OpenStreetMap contributors.",
+ "updated": "2026-12-25T14:12:00Z",
+ "sci:doi": "10.5281/zenodo.3628142",
+ "sci:citation": "Arderne, C., Zorn, C., Nicolas, C. & Koks, E. E. Predictive mapping of the global power system using open data. Sci Data 7, 19 (2020). https://doi.org/10.1038/s41597-019-0347-4",
+ "sci:publications": [
+  {
+   "doi": "10.1038/s41597-019-0347-4",
+   "citation": "Arderne, C., Zorn, C., Nicolas, C. & Koks, E. E. Predictive mapping of the global power system using open data. Sci Data 7, 19 (2020). https://doi.org/10.1038/s41597-019-0347-4"
+  }
+ ],
+ "gridfinder:version": "1.1.1",
+ "gridfinder:zenodo_record": "3628142",
+ "gridfinder:concept_doi": "10.5281/zenodo.3369106",
+ "gridfinder:model_year": 2019,
+ "gridfinder:source_updated": "2020-01-16",
+ "processing_notes": "Downloaded from Zenodo record 3628142 (gridfinder 1.1.1, published 2020-01-16), md5-checked against the record, by [tools/fetch.py](https://github.com/portolan-mirrors/gridfinder/blob/main/tools/fetch.py); converted by [tools/build_data.py](https://github.com/portolan-mirrors/gridfinder/blob/main/tools/build_data.py). lv.tif rewritten as a COG with GDAL (DEFLATE, 512 px blocks, average overviews, statistics); every pixel compared with the source. The visual COG classes the values and warps them to the Web Mercator GoogleMapsCompatible grid (nearest neighbour, mode overviews).",
+ "extent": {
+  "spatial": {
+   "bbox": [
+    [
+     -179.878687,
+     -55.971598,
+     179.245192,
+     77.812751
+    ]
+   ]
+  },
+  "temporal": {
+   "interval": [
+    [
+     "2019-01-01T00:00:00Z",
+     "2019-12-31T23:59:59Z"
+    ]
+   ]
+  }
+ },
+ "assets": {
+  "data": {
+   "href": "./lv.tif",
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+   "roles": [
+    "data"
+   ],
+   "title": "Low-voltage infrastructure, km per cell, COG (World Mollweide, 250 m)",
+   "description": "lv.tif as a cloud-optimized GeoTIFF: the same 250 m World Mollweide grid and the same Float32 values, kilometres of predicted low-voltage line per cell; 0 is nodata (no predicted low-voltage line). Internal overviews average the valid cells.",
+   "proj:shape": [
+    59448,
+    138679
+   ],
+   "proj:transform": [
+    250.0,
+    0.0,
+    -17526344.54744353,
+    0.0,
+    -250.0,
+    8378279.461868489
+   ],
+   "proj:bbox": [
+    -17526344.547444,
+    -6483720.538132,
+    17143405.452556,
+    8378279.461868
+   ],
+   "proj:code": null,
+   "proj:wkt2": "PROJCS[\"World_Mollweide\",GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Mollweide\"],PARAMETER[\"central_meridian\",0],PARAMETER[\"false_easting\",0],PARAMETER[\"false_northing\",0],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH]]",
+   "raster:sampling": "area",
+   "gsd": 250,
+   "bands": [
+    {
+     "name": "lv_km",
+     "description": "Predicted low-voltage line length in the cell",
+     "data_type": "float32",
+     "nodata": 0,
+     "unit": "km",
+     "statistics": {
+      "minimum": 0.01490711979568,
+      "maximum": 112.00690460205,
+      "mean": 1.3049103868929,
+      "stddev": 1.6680819485248,
+      "valid_percent": 0.6447
+     }
+    }
+   ],
+   "file:size": 308135898,
+   "file:checksum": "122013e6c3ae27c55ef1f1e480a8839c71a8128a8a8be621ff0096a1b17c792ecc18"
+  },
+  "visual": {
+   "href": "./lv-visual.tif",
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+   "roles": [
+    "visual",
+    "overview"
+   ],
+   "title": "Low-voltage classes, paletted Web Mercator COG (picture for maps)",
+   "description": "The data COG in seven classes of km per cell (under 0.25 km, 0.25 to 0.5 km, 0.5 to 1 km, 1 to 2 km, 2 to 4 km, 4 to 8 km, 8 km and more), as a paletted 8-bit COG on the Web Mercator GoogleMapsCompatible grid at zoom 10 (153 m pixels at the equator), nearest-neighbour from the 250 m cells; class 0 is transparent. Its overviews take the most common class among a coarse cell's valid pixels, so sparse areas stay visible at low zoom. A picture: its pixels are class numbers, not kilometres.",
+   "datetime": "2019-07-01T00:00:00Z",
+   "proj:shape": [
+    142848,
+    262144
+   ],
+   "proj:transform": [
+    152.8740565703525,
+    0.0,
+    -20037508.342789244,
+    0.0,
+    -152.8740565703525,
+    14284551.84593374
+   ],
+   "proj:bbox": [
+    -20037508.342789,
+    -7553201.387028,
+    20037508.342789,
+    14284551.845934
+   ],
+   "proj:code": "EPSG:3857",
+   "raster:sampling": "area",
+   "data_type": "uint8",
+   "nodata": 0,
+   "classification:classes": [
+    {
+     "value": 0,
+     "name": "nodata",
+     "title": "No data",
+     "nodata": true
+    },
+    {
+     "value": 1,
+     "name": "class-1",
+     "title": "under 0.25 km",
+     "description": "under 0.25 km of low-voltage line in the 250 m cell",
+     "color_hint": "fec44f"
+    },
+    {
+     "value": 2,
+     "name": "class-2",
+     "title": "0.25 to 0.5 km",
+     "description": "0.25 to 0.5 km of low-voltage line in the 250 m cell",
+     "color_hint": "fe9929"
+    },
+    {
+     "value": 3,
+     "name": "class-3",
+     "title": "0.5 to 1 km",
+     "description": "0.5 to 1 km of low-voltage line in the 250 m cell",
+     "color_hint": "ec7014"
+    },
+    {
+     "value": 4,
+     "name": "class-4",
+     "title": "1 to 2 km",
+     "description": "1 to 2 km of low-voltage line in the 250 m cell",
+     "color_hint": "cc4c02"
+    },
+    {
+     "value": 5,
+     "name": "class-5",
+     "title": "2 to 4 km",
+     "description": "2 to 4 km of low-voltage line in the 250 m cell",
+     "color_hint": "993404"
+    },
+    {
+     "value": 6,
+     "name": "class-6",
+     "title": "4 to 8 km",
+     "description": "4 to 8 km of low-voltage line in the 250 m cell",
+     "color_hint": "662506"
+    },
+    {
+     "value": 7,
+     "name": "class-7",
+     "title": "8 km and more",
+     "description": "8 km and more of low-voltage line in the 250 m cell",
+     "color_hint": "3f1a04"
+    }
+   ],
+   "file:size": 227283240,
+   "file:checksum": "1220d3d9525a44b70875fb51a880d0d7d4c0ec8d8b6c3bab6afcd142231e2885e60c"
+  },
+  "source": {
+   "href": "https://zenodo.org/api/records/3628142/files/lv.tif/content",
+   "type": "image/tiff; application=geotiff",
+   "roles": [
+    "source"
+   ],
+   "title": "lv.tif on Zenodo (upstream source)",
+   "description": "The publisher's GeoTIFF (LZW, World Mollweide) this collection is converted from.",
+   "file:size": 251153160,
+   "file:checksum": "122087f81f6188e557427dcad9bbcd6417de952ffac883eee4a61766814d50c9487f"
+  },
+  "style-default": {
+   "href": "./styles/default.json",
+   "type": "application/vnd.mapbox.style+json",
+   "title": "Low-voltage km per cell, seven classes",
+   "description": "The low-voltage classes (under 0.25 km, 0.25 to 0.5 km, 0.5 to 1 km, 1 to 2 km, 2 to 4 km, 4 to 8 km, 8 km and more of line per 250 m cell), yellow to dark red, from the paletted visual COG; cells with no predicted low-voltage line are transparent.",
+   "roles": [
+    "style",
+    "default"
+   ],
+   "file:size": 1102,
+   "file:checksum": "12208bdacb3a8bde6c92218297736c4c4110745f2209e4f33ad3a50ef76417868fdf"
+  },
+  "thumbnail": {
+   "href": "./thumbnail.png",
+   "type": "image/png",
+   "title": "gridfinder low-voltage infrastructure (km per 250 m cell): Nigeria and its neighbours",
+   "description": "The default style over Nigeria and its neighbours, on the Esri World Light Gray Base basemap (Esri, HERE, Garmin, (c) OpenStreetMap contributors), rendered by tools/thumbnail.py.",
+   "roles": [
+    "thumbnail"
+   ],
+   "file:size": 208412,
+   "file:checksum": "1220a894ebd9c30822ea935fa37241a60bf2a113ee4540ec5a09300b8fca949bac9f"
+  }
+ },
+ "links": [
+  {
+   "rel": "root",
+   "href": "../catalog.json",
+   "type": "application/json",
+   "title": "gridfinder: predicted global power grid"
+  },
+  {
+   "rel": "parent",
+   "href": "../catalog.json",
+   "type": "application/json",
+   "title": "gridfinder: predicted global power grid"
+  },
+  {
+   "rel": "self",
+   "href": "https://data.source.coop/portolan-mirrors/gridfinder/low-voltage/collection.json",
+   "type": "application/json",
+   "title": "gridfinder low-voltage infrastructure (km per 250 m cell)"
+  },
+  {
+   "rel": "describedby",
+   "href": "./README.md",
+   "type": "text/markdown",
+   "title": "Collection README"
+  },
+  {
+   "rel": "agents",
+   "href": "./AGENTS.md",
+   "type": "text/markdown",
+   "title": "Collection agent guide"
+  },
+  {
+   "rel": "via",
+   "href": "https://zenodo.org/records/3628142",
+   "type": "text/html",
+   "title": "Zenodo record 3628142: gridfinder 1.1.1 (original source)"
+  },
+  {
+   "rel": "cite-as",
+   "href": "https://doi.org/10.5281/zenodo.3628142",
+   "type": "text/html",
+   "title": "DOI of gridfinder 1.1.1 on Zenodo"
+  },
+  {
+   "rel": "describedby",
+   "href": "https://doi.org/10.1038/s41597-019-0347-4",
+   "type": "text/html",
+   "title": "Data descriptor: Arderne et al. (2020), Scientific Data 7, 19"
+  },
+  {
+   "rel": "license",
+   "href": "https://creativecommons.org/licenses/by/4.0/",
+   "type": "text/html",
+   "title": "Creative Commons Attribution 4.0 (CC BY 4.0)"
+  },
+  {
+   "rel": "related",
+   "href": "https://github.com/carderne/gridfinder",
+   "type": "text/html",
+   "title": "gridfinder source code (GitHub)"
+  },
+  {
+   "rel": "predecessor-version",
+   "href": "https://zenodo.org/records/3538890",
+   "type": "text/html",
+   "title": "Earlier gridfinder version on Zenodo: record 3538890, 1.1.0, 2019-08-15"
+  },
+  {
+   "rel": "related",
+   "href": "https://zenodo.org/records/3369107",
+   "type": "text/html",
+   "title": "Earlier gridfinder version on Zenodo: record 3369107, 1.0.0, 2019-08-15"
+  },
+  {
+   "rel": "alternate",
+   "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/gridfinder/low-voltage/collection.json",
+   "type": "text/html",
+   "title": "gridfinder low-voltage infrastructure (km per 250 m cell) in the Portolan data browser"
+  },
+  {
+   "rel": "vcs",
+   "href": "https://github.com/portolan-mirrors/gridfinder",
+   "type": "text/html",
+   "title": "Source repository"
+  },
+  {
+   "rel": "issues",
+   "href": "https://github.com/portolan-mirrors/gridfinder/issues",
+   "type": "text/html",
+   "title": "Issue tracker"
+  },
+  {
+   "rel": "about",
+   "href": "https://source.coop/portolan-mirrors/gridfinder",
+   "type": "text/html",
+   "title": "Hosting page on Source Cooperative"
+  }
+ ],
+ "summaries": {
+  "gsd": [
+   250
+  ]
+ },
+ "renders": {
+  "classes": {
+   "title": "Low-voltage km per cell, seven classes",
+   "assets": [
+    "visual"
+   ],
+   "bidx": [
+    1
+   ],
+   "nodata": 0,
+   "colormap": {
+    "1": [
+     254,
+     196,
+     79,
+     255
+    ],
+    "2": [
+     254,
+     153,
+     41,
+     255
+    ],
+    "3": [
+     236,
+     112,
+     20,
+     255
+    ],
+    "4": [
+     204,
+     76,
+     2,
+     255
+    ],
+    "5": [
+     153,
+     52,
+     4,
+     255
+    ],
+    "6": [
+     102,
+     37,
+     6,
+     255
+    ],
+    "7": [
+     63,
+     26,
+     4,
+     255
+    ]
+   }
+  },
+  "km-per-cell": {
+   "title": "Low-voltage km per cell (data COG, same classes)",
+   "assets": [
+    "data"
+   ],
+   "bidx": [
+    1
+   ],
+   "nodata": 0,
+   "colormap": [
+    [
+     [
+      1e-09,
+      0.25
+     ],
+     [
+      254,
+      196,
+      79,
+      255
+     ]
+    ],
+    [
+     [
+      0.25,
+      0.5
+     ],
+     [
+      254,
+      153,
+      41,
+      255
+     ]
+    ],
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      236,
+      112,
+      20,
+      255
+     ]
+    ],
+    [
+     [
+      1.0,
+      2.0
+     ],
+     [
+      204,
+      76,
+      2,
+      255
+     ]
+    ],
+    [
+     [
+      2.0,
+      4.0
+     ],
+     [
+      153,
+      52,
+      4,
+      255
+     ]
+    ],
+    [
+     [
+      4.0,
+      8.0
+     ],
+     [
+      102,
+      37,
+      6,
+      255
+     ]
+    ],
+    [
+     [
+      8.0,
+      1000.0
+     ],
+     [
+      63,
+      26,
+      4,
+      255
+     ]
+    ]
+   ]
+  }
+ }
+}

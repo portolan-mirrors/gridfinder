@@ -1,0 +1,27 @@
+{
+ "version": 8,
+ "name": "gridfinder targets: Electrification targets",
+ "metadata": {
+  "portolan:collection": "targets",
+  "description": "Electrification target cells in #862e9c from the paletted visual COG; other cells are transparent.",
+  "portolan:description": "Electrification target cells in #862e9c from the paletted visual COG; other cells are transparent."
+ },
+ "sources": {
+  "targets": {
+   "type": "raster",
+   "tileSize": 256,
+   "url": "cog://https://data.source.coop/portolan-mirrors/gridfinder/targets/targets-visual.tif",
+   "attribution": "gridfinder (Arderne et al. 2020), CC BY 4.0"
+  }
+ },
+ "layers": [
+  {
+   "id": "targets-classes",
+   "type": "raster",
+   "source": "targets",
+   "paint": {
+    "raster-resampling": "nearest"
+   }
+  }
+ ]
+}

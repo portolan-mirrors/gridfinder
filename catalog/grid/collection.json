@@ -1,0 +1,294 @@
+{
+ "type": "Collection",
+ "stac_version": "1.1.0",
+ "stac_extensions": [
+  "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+  "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+  "https://stac-extensions.github.io/scientific/v1.0.0/schema.json",
+  "https://stac-extensions.github.io/table/v1.2.0/schema.json",
+  "https://stac-extensions.github.io/web-map-links/v1.3.0/schema.json"
+ ],
+ "id": "grid",
+ "title": "gridfinder power lines (predicted and OpenStreetMap)",
+ "description": "The global network of medium- and high-voltage power lines from [gridfinder](https://gridfinder.org) version 1.1.1: lines the model predicted from night-time lights and roads, and the existing lines it took from OpenStreetMap, told apart by `source`. One GeoParquet with map tiles. Read the [agent guide](AGENTS.md) for queries such as line length by country.",
+ "keywords": [
+  "gridfinder",
+  "power grid",
+  "electricity",
+  "transmission lines",
+  "distribution lines",
+  "medium voltage",
+  "OpenStreetMap",
+  "energy access",
+  "infrastructure",
+  "global"
+ ],
+ "license": "CC-BY-4.0",
+ "providers": [
+  {
+   "name": "gridfinder authors: Christopher Arderne, Claire Nicolas (World Bank Group), Conrad Zorn and Elco E. Koks (University of Oxford)",
+   "description": "Produced the gridfinder model and its global outputs, published on Zenodo under CC BY 4.0 and described in Arderne et al. (2020), Scientific Data.",
+   "roles": [
+    "producer",
+    "licensor"
+   ],
+   "url": "https://gridfinder.org"
+  },
+  {
+   "name": "Portolan Mirrors",
+   "description": "Downloads the three files from Zenodo, converts the lines to GeoParquet with PMTiles and the two rasters to cloud-optimized GeoTIFFs, adds map pictures, styles and documentation, and hosts the mirror on Source Cooperative.",
+   "roles": [
+    "processor",
+    "host"
+   ],
+   "url": "https://source.coop/portolan-mirrors/gridfinder",
+   "email": "nissim@radiant.earth"
+  }
+ ],
+ "attribution": "gridfinder: Arderne, C., Zorn, C., Nicolas, C. & Koks, E. E. (2020), Predictive mapping of the global power system using open data, Scientific Data 7, 19; data on Zenodo, doi:10.5281/zenodo.3369106. CC BY 4.0. Lines tagged openstreetmap: (c) OpenStreetMap contributors.",
+ "updated": "2026-12-25T14:12:00Z",
+ "sci:doi": "10.5281/zenodo.3628142",
+ "sci:citation": "Arderne, C., Zorn, C., Nicolas, C. & Koks, E. E. Predictive mapping of the global power system using open data. Sci Data 7, 19 (2020). https://doi.org/10.1038/s41597-019-0347-4",
+ "sci:publications": [
+  {
+   "doi": "10.1038/s41597-019-0347-4",
+   "citation": "Arderne, C., Zorn, C., Nicolas, C. & Koks, E. E. Predictive mapping of the global power system using open data. Sci Data 7, 19 (2020). https://doi.org/10.1038/s41597-019-0347-4"
+  }
+ ],
+ "gridfinder:version": "1.1.1",
+ "gridfinder:zenodo_record": "3628142",
+ "gridfinder:concept_doi": "10.5281/zenodo.3369106",
+ "gridfinder:model_year": 2019,
+ "gridfinder:source_updated": "2020-01-16",
+ "processing_notes": "Downloaded from Zenodo record 3628142 (gridfinder 1.1.1, published 2020-01-16), md5-checked against the record, by [tools/fetch.py](https://github.com/portolan-mirrors/gridfinder/blob/main/tools/fetch.py); converted by [tools/build_data.py](https://github.com/portolan-mirrors/gridfinder/blob/main/tools/build_data.py). grid.gpkg (layer `grid`) read with DuckDB spatial; every row, `fid`, `source` and geometry kept; `length_km` added with ST_Length_Spheroid; rows Hilbert-sorted with a bbox covering column, GeoParquet 1.1, zstd, checked with `gpio check all`. PMTiles built with tippecanoe 2.82 from the same rows.",
+ "extent": {
+  "spatial": {
+   "bbox": [
+    [
+     -175.347918,
+     -53.29375,
+     178.414585,
+     71.743751
+    ]
+   ]
+  },
+  "temporal": {
+   "interval": [
+    [
+     "2019-01-01T00:00:00Z",
+     "2019-12-31T23:59:59Z"
+    ]
+   ]
+  }
+ },
+ "assets": {
+  "data": {
+   "href": "./gridfinder-grid.parquet",
+   "type": "application/vnd.apache.parquet",
+   "roles": [
+    "data"
+   ],
+   "title": "Power lines, GeoParquet",
+   "description": "Every line of grid.gpkg with its `fid` and `source`, plus `length_km` and a bbox column; Hilbert-sorted, zstd.",
+   "file:size": 96333629,
+   "file:checksum": "122082db9d22576b939408982ce17f88c5431895723250fece3b9db51d2d09a9081a"
+  },
+  "pmtiles": {
+   "href": "./gridfinder-grid.pmtiles",
+   "type": "application/vnd.pmtiles",
+   "roles": [
+    "visual",
+    "overview"
+   ],
+   "title": "Power lines, PMTiles (layer: grid)",
+   "description": "Vector tiles, zoom 0 to 11, of every line, with `fid` and `source`. Below zoom 11 tippecanoe simplifies lines and drops the shortest where a tile is full; query the GeoParquet for complete data.",
+   "datetime": "2019-07-01T00:00:00Z",
+   "pmtiles:layers": [
+    "grid"
+   ],
+   "file:size": 452742705,
+   "file:checksum": "1220739d5801fe3e25f26597bda73aef35aa2b0ef3583b731093ffcf5cb116ba3c02"
+  },
+  "source": {
+   "href": "https://zenodo.org/api/records/3628142/files/grid.gpkg/content",
+   "type": "application/geopackage+sqlite3",
+   "roles": [
+    "source"
+   ],
+   "title": "grid.gpkg on Zenodo (upstream source)",
+   "description": "The publisher's GeoPackage (layer `grid`, WGS 84) this collection is converted from.",
+   "file:size": 724566016,
+   "file:checksum": "12203401040224c402a0fb8fe56db83e0d249ae02d2af9df9dd853df34e86ce58639"
+  },
+  "style-by-source": {
+   "href": "./styles/by-source.json",
+   "type": "application/vnd.mapbox.style+json",
+   "title": "Lines by source",
+   "description": "Every line, coloured by `source`: `gridfinder` #e8590c (predicted by the gridfinder model); `openstreetmap` #1864ab (existing line from openstreetmap). The data browser draws no legend for line layers; the colours are listed here and in the README.",
+   "roles": [
+    "style",
+    "default"
+   ],
+   "file:size": 1445,
+   "file:checksum": "12209a2f42ba34aa644dc8bd773afefa664b92e0cbf3f2f8d49b1ee3ff242b481501"
+  },
+  "style-predicted": {
+   "href": "./styles/predicted.json",
+   "type": "application/vnd.mapbox.style+json",
+   "title": "Predicted lines only",
+   "description": "The lines the gridfinder model predicted (`source` = `gridfinder`) in #e8590c, over the OpenStreetMap lines in light grey, to show where the model adds lines to what OpenStreetMap maps.",
+   "roles": [
+    "style"
+   ],
+   "file:size": 1792,
+   "file:checksum": "12201c22b8641cde611df07cdbc78340bf27580902bdb6c62203483769b12f88a6dc"
+  },
+  "thumbnail": {
+   "href": "./thumbnail.png",
+   "type": "image/png",
+   "title": "gridfinder power lines (predicted and OpenStreetMap): Kenya, Uganda and Tanzania",
+   "description": "The default style over Kenya, Uganda and Tanzania, on the Esri World Light Gray Base basemap (Esri, HERE, Garmin, (c) OpenStreetMap contributors), rendered by tools/thumbnail.py.",
+   "roles": [
+    "thumbnail"
+   ],
+   "file:size": 605102,
+   "file:checksum": "12203f481a4796773870333a7b2ce4c8295a38b32ee93bf579984ea84f5e04be2f7a"
+  }
+ },
+ "links": [
+  {
+   "rel": "root",
+   "href": "../catalog.json",
+   "type": "application/json",
+   "title": "gridfinder: predicted global power grid"
+  },
+  {
+   "rel": "parent",
+   "href": "../catalog.json",
+   "type": "application/json",
+   "title": "gridfinder: predicted global power grid"
+  },
+  {
+   "rel": "self",
+   "href": "https://data.source.coop/portolan-mirrors/gridfinder/grid/collection.json",
+   "type": "application/json",
+   "title": "gridfinder power lines (predicted and OpenStreetMap)"
+  },
+  {
+   "rel": "describedby",
+   "href": "./README.md",
+   "type": "text/markdown",
+   "title": "Collection README"
+  },
+  {
+   "rel": "agents",
+   "href": "./AGENTS.md",
+   "type": "text/markdown",
+   "title": "Collection agent guide"
+  },
+  {
+   "rel": "via",
+   "href": "https://zenodo.org/records/3628142",
+   "type": "text/html",
+   "title": "Zenodo record 3628142: gridfinder 1.1.1 (original source)"
+  },
+  {
+   "rel": "cite-as",
+   "href": "https://doi.org/10.5281/zenodo.3628142",
+   "type": "text/html",
+   "title": "DOI of gridfinder 1.1.1 on Zenodo"
+  },
+  {
+   "rel": "describedby",
+   "href": "https://doi.org/10.1038/s41597-019-0347-4",
+   "type": "text/html",
+   "title": "Data descriptor: Arderne et al. (2020), Scientific Data 7, 19"
+  },
+  {
+   "rel": "license",
+   "href": "https://creativecommons.org/licenses/by/4.0/",
+   "type": "text/html",
+   "title": "Creative Commons Attribution 4.0 (CC BY 4.0)"
+  },
+  {
+   "rel": "related",
+   "href": "https://github.com/carderne/gridfinder",
+   "type": "text/html",
+   "title": "gridfinder source code (GitHub)"
+  },
+  {
+   "rel": "pmtiles",
+   "href": "./gridfinder-grid.pmtiles",
+   "type": "application/vnd.pmtiles",
+   "title": "Power lines, PMTiles (layer: grid)",
+   "pmtiles:layers": [
+    "grid"
+   ]
+  },
+  {
+   "rel": "predecessor-version",
+   "href": "https://zenodo.org/records/3538890",
+   "type": "text/html",
+   "title": "Earlier gridfinder version on Zenodo: record 3538890, 1.1.0, 2019-08-15"
+  },
+  {
+   "rel": "related",
+   "href": "https://zenodo.org/records/3369107",
+   "type": "text/html",
+   "title": "Earlier gridfinder version on Zenodo: record 3369107, 1.0.0, 2019-08-15"
+  },
+  {
+   "rel": "alternate",
+   "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/gridfinder/grid/collection.json",
+   "type": "text/html",
+   "title": "gridfinder power lines (predicted and OpenStreetMap) in the Portolan data browser"
+  },
+  {
+   "rel": "vcs",
+   "href": "https://github.com/portolan-mirrors/gridfinder",
+   "type": "text/html",
+   "title": "Source repository"
+  },
+  {
+   "rel": "issues",
+   "href": "https://github.com/portolan-mirrors/gridfinder/issues",
+   "type": "text/html",
+   "title": "Issue tracker"
+  },
+  {
+   "rel": "about",
+   "href": "https://source.coop/portolan-mirrors/gridfinder",
+   "type": "text/html",
+   "title": "Hosting page on Source Cooperative"
+  }
+ ],
+ "table:columns": [
+  {
+   "name": "fid",
+   "type": "int64",
+   "description": "Feature id of the line in the upstream grid.gpkg (unique, 1 to the row count). Not stable across gridfinder versions."
+  },
+  {
+   "name": "source",
+   "type": "string",
+   "description": "Where the line comes from: `gridfinder` for a line the model predicted, `openstreetmap` for an existing line from OpenStreetMap. The record: \"existing OpenStreetMap lines tagged in the 'source' column\"."
+  },
+  {
+   "name": "length_km",
+   "type": "float64",
+   "description": "Geodesic length of the line on the WGS 84 ellipsoid, in km, rounded to 4 decimals. Added by this mirror (DuckDB ST_Length_Spheroid)."
+  },
+  {
+   "name": "geometry",
+   "type": "GEOMETRY('OGC:CRS84')",
+   "description": "The line (LineString, WGS 84 longitude and latitude), unchanged from grid.gpkg."
+  },
+  {
+   "name": "bbox",
+   "type": "struct<xmin: double, ymin: double, xmax: double, ymax: double>",
+   "description": "Bounding box of the line (xmin, ymin, xmax, ymax), the GeoParquet 1.1 covering column; filter on it to read only the row groups of an area."
+  }
+ ],
+ "table:row_count": 3678243,
+ "table:primary_geometry": "geometry"
+}

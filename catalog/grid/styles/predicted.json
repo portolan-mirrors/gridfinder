@@ -1,0 +1,96 @@
+{
+ "version": 8,
+ "name": "gridfinder grid: Predicted lines only",
+ "metadata": {
+  "portolan:collection": "grid",
+  "description": "The lines the gridfinder model predicted (`source` = `gridfinder`) in #e8590c, over the OpenStreetMap lines in light grey, to show where the model adds lines to what OpenStreetMap maps.",
+  "portolan:description": "The lines the gridfinder model predicted (`source` = `gridfinder`) in #e8590c, over the OpenStreetMap lines in light grey, to show where the model adds lines to what OpenStreetMap maps."
+ },
+ "sources": {
+  "grid": {
+   "type": "vector",
+   "url": "pmtiles://../gridfinder-grid.pmtiles",
+   "attribution": "gridfinder (Arderne et al. 2020), CC BY 4.0; (c) OpenStreetMap contributors"
+  }
+ },
+ "layers": [
+  {
+   "id": "grid-openstreetmap-faint",
+   "type": "line",
+   "source": "grid",
+   "source-layer": "grid",
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#adb5bd",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     2,
+     0.4,
+     6,
+     0.9,
+     10,
+     1.6,
+     14,
+     2.5
+    ],
+    "line-opacity": 0.6
+   },
+   "filter": [
+    "==",
+    [
+     "get",
+     "source"
+    ],
+    "openstreetmap"
+   ]
+  },
+  {
+   "id": "grid-predicted",
+   "type": "line",
+   "source": "grid",
+   "source-layer": "grid",
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#e8590c",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     2,
+     0.4,
+     6,
+     0.9,
+     10,
+     1.6,
+     14,
+     2.5
+    ],
+    "line-opacity": 0.9
+   },
+   "filter": [
+    "==",
+    [
+     "get",
+     "source"
+    ],
+    "gridfinder"
+   ]
+  }
+ ]
+}

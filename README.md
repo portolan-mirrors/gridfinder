@@ -1,97 +1,67 @@
-# Portolan Catalog Template
+# gridfinder, the predicted global power grid: Portolan mirror
 
-A starting point for a [Portolan](https://www.portolan-sdi.org/) catalog whose
-metadata lives in git. Click **Use this template**, work through
-[SETUP.md](SETUP.md), and you have a repository whose CI validates every change
-before it publishes.
+A [Portolan](https://www.portolan-sdi.org/) catalog of [gridfinder](https://gridfinder.org), the predicted global power grid of Arderne, Zorn, Nicolas and Koks ([Scientific Data 7, 19, 2020](https://doi.org/10.1038/s41597-019-0347-4)), version 1.1.1 from [Zenodo](https://zenodo.org/records/3628142). The model year is 2019. The three upstream files become:
 
-**`catalog/` is the published catalog.** Everything in it is published.
-Everything outside it never is. That boundary is the whole publish contract,
-and `tools/publish.py` has no flag or config key that widens it.
-
-## Three kinds of file
-
-| Kind | Where | Example |
+| Collection | Upstream file | Here |
 |---|---|---|
-| Tracked and published | inside `catalog/` | STAC JSON, `README.md`, `AGENTS.md`, thumbnails, logos |
-| Tracked, never published | outside `catalog/` | `tools/`, `tests/`, `docs/`, this README, `catalog.publish.yaml` |
-| Neither | gitignored | GeoParquet, COGs, PMTiles, credentials |
+| `grid` | `grid.gpkg`: predicted lines and existing OpenStreetMap lines, told apart by `source` | Hilbert-sorted GeoParquet with `length_km`, plus PMTiles and two styles |
+| `low-voltage` | `lv.tif`: predicted km of low-voltage line per 250 m cell, World Mollweide | Lossless COG in the same grid, plus a classed Web Mercator COG for maps |
+| `targets` | `targets.tif`: cells predicted to be connected to the distribution grid, WGS 84 | Lossless COG in the same grid, plus a Web Mercator COG for maps |
 
-The data lives in object storage next to the published metadata. The
-repository references it by URL and never stores it.
+- Catalog: <https://data.source.coop/portolan-mirrors/gridfinder/catalog.json>
+- Hosting page: <https://source.coop/portolan-mirrors/gridfinder>
+- Data browser: <https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/gridfinder/catalog.json>
+- Request: [portolan-data#138](https://github.com/portolan-sdi/portolan-data/issues/138)
+- Contact: nissim@radiant.earth
 
-## Layout
+## Quick start
 
-| Path | What it is |
-|---|---|
-| `catalog/` | The published tree, synced 1:1 to object storage |
-| `catalog.publish.yaml` | Where it publishes, and under what public URL |
-| `tools/publish.py` | The sync. Dry run by default |
-| `tools/upload_data.py` | The data upload. Dry run by default |
-| `tests/` | The gates CI runs on every pull request |
-| `docs/conformance.md` | Any validator finding this catalog accepts, and why |
-| `SETUP.md` | The checklist. Delete it when you are done |
+Line length by source inside Kenya, clipped to the Natural Earth border, with DuckDB:
 
-## Publish
-
-```bash
-python3 tools/publish.py            # dry run: what would change
-python3 tools/publish.py --confirm  # upload; needs AWS credentials
+```sql
+INSTALL spatial; LOAD spatial; INSTALL httpfs; LOAD httpfs;
+SET geometry_always_xy = true;
+WITH kenya AS (
+  SELECT geometry AS border, ST_XMin(geometry) AS xmin, ST_YMin(geometry) AS ymin,
+         ST_XMax(geometry) AS xmax, ST_YMax(geometry) AS ymax
+  FROM read_parquet('https://parquetry.geomermaids.com/natural-earth/v5.1.2/10m/admin_0_countries.parquet')
+  WHERE ADM0_A3 = 'KEN')
+SELECT g.source, count(*) AS lines,
+       round(sum(ST_Length_Spheroid(ST_Intersection(g.geometry, k.border))) / 1000) AS km
+FROM read_parquet('https://data.source.coop/portolan-mirrors/gridfinder/grid/gridfinder-grid.parquet') g, kenya k
+WHERE g.bbox.xmax >= k.xmin AND g.bbox.xmin <= k.xmax
+  AND g.bbox.ymax >= k.ymin AND g.bbox.ymin <= k.ymax
+  AND ST_Intersects(g.geometry, k.border)
+GROUP BY g.source ORDER BY g.source;
 ```
 
-It never deletes. Removing a file from `catalog/` does not unpublish it, so
-delete the object yourself if that is what you meant.
+On gridfinder 1.1.1 (km clipped to the border; lines counted when they cross it):
 
-## Upload the data
-
-The data is too large for git, so it lives outside `catalog/`.
-`tools/upload_data.py` carries it to the same bucket prefix. Set `data_dir` in
-`catalog.publish.yaml` to the directory that holds it.
-
-```bash
-python3 tools/upload_data.py            # dry run: what would change
-python3 tools/upload_data.py --confirm  # upload; needs AWS credentials
+```text
+source         lines   km
+gridfinder     4779    17243
+openstreetmap  1558    5137
 ```
 
-Both scripts share one set of rules. `upload_data.py` imports the sentinel
-guard, the content types, the change detection, and the upload pool from
-`publish.py`. It changes one thing, the directory it walks. Only the suffixes
-in its allow-list upload, so staged scratch files stay out of the bucket.
+More recipes (low-voltage km and target cells inside a country, lines in a box) are in the agent guides: [catalog](catalog/AGENTS.md), [grid](catalog/grid/AGENTS.md), [low-voltage](catalog/low-voltage/AGENTS.md), [targets](catalog/targets/AGENTS.md).
 
-## Test
+## License and citation
 
-```bash
-python3 tests/run_all.py
-```
+gridfinder is published under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) on its Zenodo record. Cite the paper: Arderne, C., Zorn, C., Nicolas, C. & Koks, E. E. Predictive mapping of the global power system using open data. Sci Data 7, 19 (2020), and the data ([10.5281/zenodo.3628142](https://doi.org/10.5281/zenodo.3628142)). Lines tagged `openstreetmap` are (c) OpenStreetMap contributors. Each collection's `attribution` carries the credit.
 
-| Gate | What it checks |
-|---|---|
-| `test_setup.py` | Template placeholders are all edited, or all untouched |
-| `test_links.py` | Every relative link and asset href resolves |
-| `test_publish.py` | Nothing outside `catalog/` can be uploaded |
-| `test_upload_data.py` | Only staged files with an allowed suffix upload |
-| `test_stac_valid.py` | Valid STAC 1.1.0 and declared extensions, via `stac-node-validator` |
-| `test_conformance.py` | Portolan conformance, via `rashid` |
+The code in this repository is under the license in [LICENSE](LICENSE).
 
-Both validator gates fail when their tools are absent. CI installs both.
-For local runs, install them first (Node.js 22.12.0 or newer is required):
+## How this mirror stays current
 
-```bash
-python -m pip install 'rashid>=0.5.2,<0.6.0'
-npm install --global stac-node-validator@2.0.0
-```
+gridfinder publishes each version as a record under one Zenodo concept record ([10.5281/zenodo.3369106](https://doi.org/10.5281/zenodo.3369106)): 1.0.0 and 1.1.0 on 2019-08-15 and 1.1.1 on 2020-01-16, whose three data files have the same md5 as those of 1.1.0. The [Sync workflow](.github/workflows/sync.yml) runs every Monday with no person or agent involved:
 
-## What this template does not decide
+1. **Probe.** `tools/sync.py` makes one request to Zenodo's API for the newest version of the concept record and compares its record id and the md5 of `grid.gpkg`, `lv.tif` and `targets.tif` with [`tools/upstream.json`](tools/upstream.json). When nothing moved, the run stops and uploads nothing. It fails, and opens an issue, when the newest record's licence is not CC BY 4.0 or one of the three files is missing.
+2. **Metadata only.** A new record with the same three files (as 1.1.0 to 1.1.1 was) regenerates the catalog with the new record, DOI and links, and publishes only the metadata.
+3. **Rebuild.** A changed file is downloaded (about 1 GB, serially, md5-checked) and all three collections are rebuilt: guards on the GeoPackage layer, columns, geometry types, ids and `source` values, and on the raster types and values; a pixel-for-pixel comparison of each COG with its source; the PMTiles, visual COGs, thumbnails, styles and metadata. A guard failure stops the run.
+4. **Publish.** The data, then the metadata, are uploaded with the portolan-mirrors org OIDC role (no stored secrets), and a separate job commits the new metadata and state to `main`. The record it replaced stays on Zenodo under its own DOI and becomes each collection's `predecessor-version` link.
 
-How a published catalog points back at the repository that maintains it. Three
-encodings are in use across real catalogs and none is standardized, so this
-template ships none of them rather than freezing one in by default. The
-tradeoffs are in
-[portolan-spec#145](https://github.com/portolan-sdi/portolan-spec/issues/145)
-and in the
-[git-backed catalogs guidance](https://github.com/portolan-sdi/portolan-spec/blob/main/specs/best-practices/git-backed-catalogs.md).
+A manual run takes `force` and `dry_run`. The [Docs check](.github/workflows/docs-check.yml) runs every documented query and claim check against the bucket each Wednesday, runs rashid on the published catalog, compares the bucket with `main`, and opens an issue when any of them fails. Metadata edits merged to `main` publish through [publish.yml](.github/workflows/publish.yml).
 
-## License
+## Working on it
 
-Apache-2.0, covering the tooling in this repository. The data you catalog
-carries its own license, which belongs in `catalog/README.md`.
+See [AGENTS.md](AGENTS.md) for the generators, the rebuild commands and the publish path, and [docs/conformance.md](docs/conformance.md) for the validator gate.

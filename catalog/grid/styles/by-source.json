@@ -1,0 +1,60 @@
+{
+ "version": 8,
+ "name": "gridfinder grid: Lines by source",
+ "metadata": {
+  "portolan:collection": "grid",
+  "description": "Every line, coloured by `source`: `gridfinder` #e8590c (predicted by the gridfinder model); `openstreetmap` #1864ab (existing line from openstreetmap). The data browser draws no legend for line layers; the colours are listed here and in the README.",
+  "portolan:description": "Every line, coloured by `source`: `gridfinder` #e8590c (predicted by the gridfinder model); `openstreetmap` #1864ab (existing line from openstreetmap). The data browser draws no legend for line layers; the colours are listed here and in the README."
+ },
+ "sources": {
+  "grid": {
+   "type": "vector",
+   "url": "pmtiles://../gridfinder-grid.pmtiles",
+   "attribution": "gridfinder (Arderne et al. 2020), CC BY 4.0; (c) OpenStreetMap contributors"
+  }
+ },
+ "layers": [
+  {
+   "id": "grid-by-source",
+   "type": "line",
+   "source": "grid",
+   "source-layer": "grid",
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": [
+     "match",
+     [
+      "get",
+      "source"
+     ],
+     "gridfinder",
+     "#e8590c",
+     "openstreetmap",
+     "#1864ab",
+     "#868e96"
+    ],
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     2,
+     0.4,
+     6,
+     0.9,
+     10,
+     1.6,
+     14,
+     2.5
+    ],
+    "line-opacity": 0.9
+   }
+  }
+ ]
+}

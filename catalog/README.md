@@ -1,32 +1,21 @@
-# Example Catalog
+# gridfinder: predicted global power grid
 
-TODO(setup): replace this file. It is the front door to the published catalog,
-the page people land on at the public base URL. It is not the same document as
-the README in the repository root, which is never published.
+[Open in data browser](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/gridfinder/catalog.json) · [Source repository](https://github.com/portolan-mirrors/gridfinder) · [Report a problem](https://github.com/portolan-mirrors/gridfinder/issues) · [Hosting repository](https://source.coop/portolan-mirrors/gridfinder)
 
-## What is here
+A Portolan mirror of [gridfinder](https://gridfinder.org), the predicted global power grid of Arderne, Zorn, Nicolas and Koks ([Scientific Data, 2020](https://doi.org/10.1038/s41597-019-0347-4)), version 1.1.1 from [Zenodo](https://zenodo.org/records/3628142). The model year is 2019. The paper's abstract: "Using state-of-the-art algorithms in geospatial data analysis, we create a first composite map of the global power system with an open license."
 
-TODO(setup): the datasets, in one paragraph. Say what each collection covers,
-the area and the time range, and what a reader can do with it.
+| Collection | Id | Format |
+|---|---|---|
+| [gridfinder power lines (predicted and OpenStreetMap)](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/gridfinder/grid/collection.json) ([README](grid/README.md)) | `grid` | GeoParquet + PMTiles |
+| [gridfinder low-voltage infrastructure (km per 250 m cell)](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/gridfinder/low-voltage/collection.json) ([README](low-voltage/README.md)) | `low-voltage` | COG |
+| [gridfinder electrification targets](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/gridfinder/targets/collection.json) ([README](targets/README.md)) | `targets` | COG |
 
-## License
+Start with the [agent guide](AGENTS.md).
 
-TODO(setup): the SPDX identifier, or `other` with a link to the terms. Say who
-holds the rights and what a reuser has to attribute.
+## License and citation
 
-## Provenance
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as the [Zenodo record](https://zenodo.org/records/3628142) states. Cite the paper: Arderne, C., Zorn, C., Nicolas, C. & Koks, E. E. Predictive mapping of the global power system using open data. Sci Data 7, 19 (2020). https://doi.org/10.1038/s41597-019-0347-4, and the data ([DOI 10.5281/zenodo.3628142](https://doi.org/10.5281/zenodo.3628142)).
 
-TODO(setup): where the data came from. Say whether this catalog is the official
-publication from the producing organization, or a mirror of someone else's data.
-If it is a mirror, link the upstream and say how often it syncs.
+## How this mirror stays current
 
-## Access
-
-TODO(setup): one query someone can run without downloading anything, against a
-real published file. Run it before you paste it.
-
-```sql
--- Example shape. Replace the URL and the columns with your own.
-INSTALL spatial; LOAD spatial; INSTALL httpfs; LOAD httpfs;
-SELECT count(*) FROM 'https://example.invalid/prefix/collection/data.parquet';
-```
+A [scheduled workflow](https://github.com/portolan-mirrors/gridfinder/blob/main/.github/workflows/sync.yml) asks Zenodo once a week for the newest version of the gridfinder concept record ([10.5281/zenodo.3369106](https://doi.org/10.5281/zenodo.3369106)). A new version with changed files is rebuilt and republished; a new version with the same files updates the metadata only. See the [repository README](https://github.com/portolan-mirrors/gridfinder#how-this-mirror-stays-current).
