@@ -1,0 +1,321 @@
+{
+ "record_id": "3628142",
+ "source_md5": {
+  "grid.gpkg": "md5:e5d0e9bd8ce4de851e65c6adae1af386",
+  "lv.tif": "md5:d2e4e3078ab3d033e36b915824a93339",
+  "targets.tif": "md5:14ea25c90df810e9746838ff79b125cd"
+ },
+ "grid": {
+  "rows": 3678243,
+  "bbox": [
+   -175.347918,
+   -53.29375,
+   178.414585,
+   71.743751
+  ],
+  "by_source": {
+   "gridfinder": {
+    "rows": 1858899,
+    "length_km": 5136069.8
+   },
+   "openstreetmap": {
+    "rows": 1819344,
+    "length_km": 3893861.0
+   }
+  },
+  "length_km_range": [
+   0.1461,
+   402.7484
+  ],
+  "schema": [
+   [
+    "fid",
+    "BIGINT"
+   ],
+   [
+    "source",
+    "VARCHAR"
+   ],
+   [
+    "length_km",
+    "DOUBLE"
+   ],
+   [
+    "geometry",
+    "GEOMETRY('OGC:CRS84')"
+   ],
+   [
+    "bbox",
+    "STRUCT(xmin DOUBLE, ymin DOUBLE, xmax DOUBLE, ymax DOUBLE)"
+   ]
+  ],
+  "parquet": {
+   "file:size": 96333629,
+   "file:checksum": "122082db9d22576b939408982ce17f88c5431895723250fece3b9db51d2d09a9081a"
+  },
+  "pmtiles": {
+   "file:size": 452742705,
+   "file:checksum": "1220739d5801fe3e25f26597bda73aef35aa2b0ef3583b731093ffcf5cb116ba3c02",
+   "layer": "grid",
+   "columns": [
+    "fid",
+    "source"
+   ],
+   "minzoom": 0,
+   "maxzoom": 11,
+   "center_zoom": 2,
+   "center": [
+    20.0,
+    5.0
+   ],
+   "bounds": [
+    -175.347918,
+    -53.29375,
+    178.414585,
+    71.743751
+   ],
+   "args": [
+    "-Z0",
+    "-z11",
+    "--simplification=4",
+    "--drop-smallest-as-needed",
+    "--maximum-tile-bytes=1000000"
+   ]
+  }
+ },
+ "low-voltage": {
+  "data": {
+   "shape": [
+    59448,
+    138679
+   ],
+   "transform": [
+    250.0,
+    0.0,
+    -17526344.54744353,
+    0.0,
+    -250.0,
+    8378279.461868489
+   ],
+   "crs_wkt": "PROJCS[\"World_Mollweide\",GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Mollweide\"],PARAMETER[\"central_meridian\",0],PARAMETER[\"false_easting\",0],PARAMETER[\"false_northing\",0],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH]]",
+   "epsg": null,
+   "bounds": [
+    -17526344.54744353,
+    -6483720.538131511,
+    17143405.45255647,
+    8378279.461868489
+   ],
+   "dtype": "float32",
+   "nodata": 0.0,
+   "block": [
+    512,
+    512
+   ],
+   "overviews": [
+    2,
+    4,
+    8,
+    16,
+    32,
+    64,
+    128,
+    256,
+    514
+   ],
+   "compression": "DEFLATE",
+   "statistics": {
+    "maximum": 112.00690460205,
+    "mean": 1.3049103868929,
+    "minimum": 0.01490711979568,
+    "stddev": 1.6680819485248,
+    "valid_percent": 0.6447
+   },
+   "bbox_wgs84": [
+    -179.878687,
+    -55.971598,
+    179.245192,
+    77.812751
+   ],
+   "file:size": 308135898,
+   "file:checksum": "122013e6c3ae27c55ef1f1e480a8839c71a8128a8a8be621ff0096a1b17c792ecc18"
+  },
+  "visual": {
+   "shape": [
+    142848,
+    262144
+   ],
+   "transform": [
+    152.8740565703525,
+    0.0,
+    -20037508.342789244,
+    0.0,
+    -152.8740565703525,
+    14284551.84593374
+   ],
+   "crs_wkt": "PROJCS[\"WGS 84 / Pseudo-Mercator\",GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4326\"]],PROJECTION[\"Mercator_1SP\"],PARAMETER[\"central_meridian\",0],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",0],PARAMETER[\"false_northing\",0],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],EXTENSION[\"PROJ4\",\"+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null +wktext +no_defs\"],AUTHORITY[\"EPSG\",\"3857\"]]",
+   "epsg": 3857,
+   "bounds": [
+    -20037508.342789244,
+    -7553201.387027975,
+    20037508.342789244,
+    14284551.84593374
+   ],
+   "dtype": "uint8",
+   "nodata": 0.0,
+   "block": [
+    256,
+    256
+   ],
+   "overviews": [
+    2,
+    4,
+    8,
+    16,
+    32,
+    64,
+    128,
+    256,
+    512,
+    1024
+   ],
+   "compression": "DEFLATE",
+   "bbox_wgs84": [
+    -180.0,
+    -55.973798,
+    180.0,
+    77.841848
+   ],
+   "file:size": 227283240,
+   "file:checksum": "1220d3d9525a44b70875fb51a880d0d7d4c0ec8d8b6c3bab6afcd142231e2885e60c"
+  },
+  "quantiles": {
+   "0.01": 0.0198,
+   "0.05": 0.0549,
+   "0.25": 0.3266,
+   "0.5": 0.7622,
+   "0.75": 1.4739,
+   "0.9": 2.5403,
+   "0.95": 3.487,
+   "0.99": 6.4083,
+   "0.999": 13.8114
+  },
+  "class_pixels": {
+   "1": 14929210,
+   "2": 8288494,
+   "3": 9168797,
+   "4": 8946946,
+   "5": 8116968,
+   "6": 3278119,
+   "7": 420419
+  },
+  "valid_pixels": 53148953
+ },
+ "targets": {
+  "data": {
+   "shape": [
+    31434,
+    85655
+   ],
+   "transform": [
+    0.0041666667,
+    0.0,
+    -178.27708331954997,
+    0.0,
+    -0.0041666667,
+    75.00208333335
+   ],
+   "crs_wkt": "GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AXIS[\"Latitude\",NORTH],AXIS[\"Longitude\",EAST],AUTHORITY[\"EPSG\",\"4326\"]]",
+   "epsg": 4326,
+   "bounds": [
+    -178.27708331954997,
+    -55.97291771444999,
+    178.61875286895005,
+    75.00208333335
+   ],
+   "dtype": "uint8",
+   "nodata": 0.0,
+   "block": [
+    512,
+    512
+   ],
+   "overviews": [
+    2,
+    4,
+    8,
+    16,
+    32,
+    64,
+    128,
+    256
+   ],
+   "compression": "DEFLATE",
+   "statistics": {
+    "maximum": 1.0,
+    "mean": 1.0,
+    "minimum": 1.0,
+    "stddev": 0.0,
+    "valid_percent": 0.6179
+   },
+   "bbox_wgs84": [
+    -178.277083,
+    -55.972918,
+    178.618753,
+    75.002083
+   ],
+   "file:size": 17599244,
+   "file:checksum": "1220de079b89b5ca0743ad074368bd6810c8e6f5540a0a449cae54817fe8a718a2bc"
+  },
+  "visual": {
+   "shape": [
+    67328,
+    130304
+   ],
+   "transform": [
+    305.748113140705,
+    0.0,
+    -19880965.308861203,
+    0.0,
+    -305.748113140705,
+    12993071.816027401
+   ],
+   "crs_wkt": "PROJCS[\"WGS 84 / Pseudo-Mercator\",GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4326\"]],PROJECTION[\"Mercator_1SP\"],PARAMETER[\"central_meridian\",0],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",0],PARAMETER[\"false_northing\",0],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],EXTENSION[\"PROJ4\",\"+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null +wktext +no_defs\"],AUTHORITY[\"EPSG\",\"3857\"]]",
+   "epsg": 3857,
+   "bounds": [
+    -19880965.308861203,
+    -7592337.145509986,
+    19959236.82582522,
+    12993071.816027401
+   ],
+   "dtype": "uint8",
+   "nodata": 0.0,
+   "block": [
+    256,
+    256
+   ],
+   "overviews": [
+    2,
+    4,
+    8,
+    16,
+    32,
+    64,
+    128,
+    256,
+    511
+   ],
+   "compression": "DEFLATE",
+   "bbox_wgs84": [
+    -178.59375,
+    -56.170023,
+    179.296875,
+    75.140778
+   ],
+   "file:size": 48704997,
+   "file:checksum": "1220e787f16f53df2b949bb21110fe759a7baacf457c488012ce22cc3a490410ac23"
+  },
+  "target_pixels": 16638053,
+  "class_pixels": {
+   "1": 16638053
+  }
+ }
+}

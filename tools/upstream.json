@@ -1,0 +1,49 @@
+{
+ "concept_recid": "3369106",
+ "record": {
+  "record_id": "3628142",
+  "doi": "10.5281/zenodo.3628142",
+  "version": "1.1.1",
+  "publication_date": "2020-01-16",
+  "license": "cc-by-4.0",
+  "title": "Data from: Predictive mapping of the global power system using open data",
+  "updated": "2024-07-22T13:18:07.614464+00:00",
+  "files": {
+   "grid.gpkg": {
+    "size": 724566016,
+    "checksum": "md5:e5d0e9bd8ce4de851e65c6adae1af386",
+    "sha256": "3401040224c402a0fb8fe56db83e0d249ae02d2af9df9dd853df34e86ce58639"
+   },
+   "lv.tif": {
+    "size": 251153160,
+    "checksum": "md5:d2e4e3078ab3d033e36b915824a93339",
+    "sha256": "87f81f6188e557427dcad9bbcd6417de952ffac883eee4a61766814d50c9487f"
+   },
+   "targets.tif": {
+    "size": 28981506,
+    "checksum": "md5:14ea25c90df810e9746838ff79b125cd",
+    "sha256": "75700752011427a2016a664c0e9e622bf8c895ef071c800e49ac095fff1df788"
+   },
+   "example.png": {
+    "size": 973465,
+    "checksum": "md5:327dce4fd1e5dd737e3e97dccc0209d5"
+   }
+  }
+ },
+ "history": [
+  {
+   "record_id": "3538890",
+   "doi": "10.5281/zenodo.3538890",
+   "version": "1.1.0",
+   "publication_date": "2019-08-15"
+  },
+  {
+   "record_id": "3369107",
+   "doi": "10.5281/zenodo.3369107",
+   "version": "1.0.0",
+   "publication_date": "2019-08-15"
+  }
+ ],
+ "checked": "2026-12-25T14:12:00Z",
+ "synced": "2026-12-25T14:12:00Z"
+}
