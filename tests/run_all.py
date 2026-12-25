@@ -13,18 +13,22 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 TESTS = [
-    "test_setup.py",       # delete this one once setup is done
     "test_links.py",
     "test_publish.py",
     "test_upload_data.py",
     "test_stac_valid.py",
     "test_conformance.py",
+    "test_layout.py",
+    "test_sync.py",
+    "test_generated.py",
 ]
 
 failed = []
 for name in TESTS:
     path = HERE / name
     if not path.exists():
+        print(f"missing gate {name}")
+        failed.append(name)
         continue
     print(f"\n=== {name} " + "=" * (60 - len(name)), flush=True)
     if subprocess.run([sys.executable, str(path)]).returncode != 0:

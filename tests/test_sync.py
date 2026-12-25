@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Unit tests of the sync decision (no network).
+
+    python3 tests/test_sync.py
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+
+import sync  # noqa: E402
+
+
+def rec(record_id: str, lv: str = "bb", licence: str = "cc-by-4.0", drop: str = "") -> dict:
+    files = {"grid.gpkg": {"size": 1, "checksum": "md5:aa"},
+             "lv.tif": {"size": 1, "checksum": f"md5:{lv}"},
+             "targets.tif": {"size": 1, "checksum": "md5:cc"}}
+    files.pop(drop, None)
+    return {"record_id": record_id, "version": "1.1." + record_id, "license": licence,
+            "publication_date": "2020-01-16", "doi": f"10.5281/zenodo.{record_id}",
+            "files": files}
+
+
+fails = 0
+
+
+def check(name: str, ok: bool) -> None:
+    global fails
+    print(("ok    " if ok else "FAIL  ") + name)
+    fails += not ok
+
+
+def stops(fn) -> bool:
+    try:
+        fn()
+    except SystemExit:
+        return True
+    return False
+
+
+check("same record, same files: nothing due", sync.decide(rec("1"), rec("1")) is None)
+d = sync.decide(rec("1"), rec("2"))
+check("new record with the same files: metadata only", d is not None and d[0] == "metadata")
+d = sync.decide(rec("1"), rec("2", lv="dd"))
+check("new record with a changed file: data", d is not None and d[0] == "data"
+      and "lv.tif" in d[1])
+d = sync.decide(rec("1"), rec("1", lv="dd"))
+check("same record, changed file: data", d is not None and d[0] == "data")
+check("a non-CC-BY record stops", stops(lambda: sync.vet(rec("2", licence="cc-by-nc-4.0"))))
+check("a record without targets.tif stops", stops(lambda: sync.vet(rec("2", drop="targets.tif"))))
+check("a good record passes", not stops(lambda: sync.vet(rec("2"))))
+
+cur = rec("1")
+for f in cur["files"].values():
+    f["sha256"] = "00"
+up = {"record": cur, "history": [{"record_id": "0", "doi": "x", "version": "1.0.0",
+                                  "publication_date": "2019-08-15"}]}
+new = sync.advance(up, rec("2", lv="dd"), "2027-01-01T00:00:00Z")
+check("advance moves the old record to the front of history",
+      [h["record_id"] for h in new["history"]] == ["1", "0"])
+check("advance keeps the sha256 of unchanged files",
+      new["record"]["files"]["grid.gpkg"].get("sha256") == "00")
+check("advance drops the sha256 of changed files",
+      "sha256" not in new["record"]["files"]["lv.tif"])
+check("advance sets synced and checked",
+      new["synced"] == new["checked"] == "2027-01-01T00:00:00Z")
+same = sync.advance(up, rec("1"), "2027-01-01T00:00:00Z")
+check("advance on the same record keeps history", [h["record_id"] for h in same["history"]] == ["0"])
+
+real = json.loads((ROOT / "tools" / "upstream.json").read_text())
+check("upstream.json records the three files with md5 and sha256",
+      all(real["record"]["files"][k]["checksum"].startswith("md5:")
+          and len(real["record"]["files"][k].get("sha256", "")) == 64
+          for k in ("grid.gpkg", "lv.tif", "targets.tif")))
+raise SystemExit(1 if fails else 0)
