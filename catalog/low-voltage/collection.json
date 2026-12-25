@@ -109,7 +109,7 @@
     8378279.461868
    ],
    "proj:code": null,
-   "proj:wkt2": "PROJCS[\"World_Mollweide\",GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Mollweide\"],PARAMETER[\"central_meridian\",0],PARAMETER[\"false_easting\",0],PARAMETER[\"false_northing\",0],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH]]",
+   "proj:wkt2": "PROJCRS[\"World_Mollweide\",BASEGEOGCRS[\"WGS 84\",DATUM[\"World Geodetic System 1984\",ELLIPSOID[\"WGS 84\",6378137,298.257223563,LENGTHUNIT[\"metre\",1]],ID[\"EPSG\",6326]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"Degree\",0.0174532925199433]]],CONVERSION[\"unnamed\",METHOD[\"Mollweide\"],PARAMETER[\"Longitude of natural origin\",0,ANGLEUNIT[\"Degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"False easting\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"easting\",east,ORDER[1],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]],AXIS[\"northing\",north,ORDER[2],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]]",
    "raster:sampling": "area",
    "gsd": 250,
    "bands": [
@@ -135,8 +135,7 @@
    "href": "./lv-visual.tif",
    "type": "image/tiff; application=geotiff; profile=cloud-optimized",
    "roles": [
-    "visual",
-    "overview"
+    "visual"
    ],
    "title": "Low-voltage classes, paletted Web Mercator COG (picture for maps)",
    "description": "The data COG in seven classes of km per cell (under 0.25 km, 0.25 to 0.5 km, 0.5 to 1 km, 1 to 2 km, 2 to 4 km, 4 to 8 km, 8 km and more), as a paletted 8-bit COG on the Web Mercator GoogleMapsCompatible grid at zoom 10 (153 m pixels at the equator), nearest-neighbour from the 250 m cells; class 0 is transparent. Its overviews take the most common class among a coarse cell's valid pixels, so sparse areas stay visible at low zoom. A picture: its pixels are class numbers, not kilometres.",
@@ -220,8 +219,8 @@
      "color_hint": "3f1a04"
     }
    ],
-   "file:size": 227283240,
-   "file:checksum": "1220d3d9525a44b70875fb51a880d0d7d4c0ec8d8b6c3bab6afcd142231e2885e60c"
+   "file:size": 227283546,
+   "file:checksum": "1220ba8325e9efc6ef8c9ed599a6e257abfce98d115d7b0703d88732382241bcc941"
   },
   "source": {
    "href": "https://zenodo.org/api/records/3628142/files/lv.tif/content",

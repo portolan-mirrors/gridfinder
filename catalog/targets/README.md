@@ -15,7 +15,7 @@ This mirror holds gridfinder 1.1.1 ([DOI 10.5281/zenodo.3628142](https://doi.org
 | Asset | File | Roles | Size | What it is |
 |---|---|---|---|---|
 | `data` | [targets.tif](https://data.source.coop/portolan-mirrors/gridfinder/targets/targets.tif) | data | 17.6 MB | Electrification targets, COG (WGS 84, 15 arc-seconds) |
-| `visual` | [targets-visual.tif](https://data.source.coop/portolan-mirrors/gridfinder/targets/targets-visual.tif) | visual, overview | 48.7 MB | Electrification targets, paletted Web Mercator COG (picture for maps) |
+| `visual` | [targets-visual.tif](https://data.source.coop/portolan-mirrors/gridfinder/targets/targets-visual.tif) | visual | 48.7 MB | Electrification targets, paletted Web Mercator COG (picture for maps) |
 | `source` | [targets.tif](https://zenodo.org/api/records/3628142/files/targets.tif/content) | source | 29.0 MB | targets.tif on Zenodo (upstream source) |
 
 ## Uses and limits of use

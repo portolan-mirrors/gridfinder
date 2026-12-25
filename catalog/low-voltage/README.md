@@ -15,7 +15,7 @@ This mirror holds gridfinder 1.1.1 ([DOI 10.5281/zenodo.3628142](https://doi.org
 | Asset | File | Roles | Size | What it is |
 |---|---|---|---|---|
 | `data` | [lv.tif](https://data.source.coop/portolan-mirrors/gridfinder/low-voltage/lv.tif) | data | 308.1 MB | Low-voltage infrastructure, km per cell, COG (World Mollweide, 250 m) |
-| `visual` | [lv-visual.tif](https://data.source.coop/portolan-mirrors/gridfinder/low-voltage/lv-visual.tif) | visual, overview | 227.3 MB | Low-voltage classes, paletted Web Mercator COG (picture for maps) |
+| `visual` | [lv-visual.tif](https://data.source.coop/portolan-mirrors/gridfinder/low-voltage/lv-visual.tif) | visual | 227.3 MB | Low-voltage classes, paletted Web Mercator COG (picture for maps) |
 | `source` | [lv.tif](https://zenodo.org/api/records/3628142/files/lv.tif/content) | source | 251.2 MB | lv.tif on Zenodo (upstream source) |
 
 ## Uses and limits of use

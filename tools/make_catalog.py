@@ -67,11 +67,8 @@ ATTRIBUTION = ("gridfinder: Arderne, C., Zorn, C., Nicolas, C. & Koks, E. E. (20
 BASEMAP = ("https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/"
            "World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}")
 BASEMAP_CREDIT = "Esri, HERE, Garmin, (c) OpenStreetMap contributors"
-MODEL_YEAR = 2019
-# The years of the inputs, quoted from Table 1 of the paper.
-INPUT_YEARS = ("OpenStreetMap road and electricity networks of 2019, VIIRS night-time "
-               "lights of 2017, GHS-POP population and GHS-SMOD urban extents of 2015, "
-               "World Bank electrification rates of 2016")
+MODEL_YEAR = gf.MODEL_YEAR
+INPUT_YEARS = gf.INPUT_YEARS
 
 
 def multihash(data: bytes) -> str:
@@ -213,9 +210,8 @@ def line_width() -> list:
 
 def grid_styles() -> list[tuple[str, str, str, dict, bool]]:
     src = {"grid": {"type": "vector", "url": f"pmtiles://../{Path(gf.GRID_PMTILES).name}",
-                    "attribution": "gridfinder (Arderne et al. 2020), CC BY 4.0; "
-                                   "(c) OpenStreetMap contributors"}}
-    legend = "; ".join(f"`{v}` {c} ({d.lower()})" for v, (c, d) in gf.GRID_SOURCES.items())
+                    "attribution": gf.TILE_ATTRIBUTION}}
+    legend = "; ".join(f"`{v}` {c} ({d[0].lower() + d[1:]})" for v, (c, d) in gf.GRID_SOURCES.items())
     by_source = {"id": "grid-by-source", "type": "line", "source": "grid", "source-layer": "grid",
                  "layout": {"line-cap": "round", "line-join": "round"},
                  "paint": {"line-color": grid_line_colour(), "line-width": line_width(),
@@ -266,6 +262,17 @@ def style_assets(coll: str, styles: list) -> dict:
 
 # ------------------------------------------------------------------ rasters
 
+def wkt2(wkt: str) -> str:
+    """The CRS as WKT2:2019 (rasterio's default to_wkt() is WKT1, which
+    proj:wkt2 does not allow)."""
+    from rasterio.crs import CRS
+
+    out = CRS.from_wkt(wkt).to_wkt(version="WKT2_2019")
+    if not out.startswith(("PROJCRS[", "GEOGCRS[")):
+        raise SystemExit(f"could not express the CRS as WKT2: {out[:40]}")
+    return out
+
+
 def proj_fields(info: dict) -> dict:
     out = {"proj:shape": info["shape"], "proj:transform": info["transform"],
            "proj:bbox": [round(v, 6) for v in info["bounds"]]}
@@ -273,7 +280,7 @@ def proj_fields(info: dict) -> dict:
         out["proj:code"] = f"EPSG:{info['epsg']}"
     else:
         out["proj:code"] = None
-        out["proj:wkt2"] = info["crs_wkt"]
+        out["proj:wkt2"] = wkt2(info["crs_wkt"])
     return out
 
 
@@ -330,7 +337,7 @@ def lv_assets(rep: dict, rec: dict) -> dict:
 
 
 def visual_asset(v: dict, name: str, title: str, desc: str, classes: list[dict]) -> dict:
-    return {"href": f"./{name}", "type": COG, "roles": ["visual", "overview"],
+    return {"href": f"./{name}", "type": COG, "roles": ["visual"],
             "title": title, "description": desc,
             "datetime": f"{MODEL_YEAR}-07-01T00:00:00Z",
             **proj_fields(v), "raster:sampling": "area",
@@ -727,16 +734,22 @@ def main(argv: list[str] | None = None) -> int:
     rec = up["record"]
     if rec.get("license") != "cc-by-4.0":
         raise SystemExit(f"the record's licence is {rec.get('license')!r}, not cc-by-4.0")
-    want = {k: rec["files"][k]["checksum"] for k in gf.SOURCE_FILES}
-    if report.get("source_md5") != want:
-        raise SystemExit("the build report was made from other files than the record in "
-                         "tools/upstream.json: rebuild the data first")
+    unreviewed = gf.unreviewed(rec)
+    if unreviewed:
+        raise SystemExit(f"{', '.join(unreviewed)} of record {rec['record_id']} are not the "
+                         "files whose model year was reviewed (gridfinder.REVIEWED_MD5): "
+                         "review MODEL_YEAR and INPUT_YEARS first")
+    for coll in gf.COLLECTIONS:
+        name = gf.COLLECTION_SOURCE[coll]
+        built = report[coll].get("source", {})
+        if built != {"file": name, "checksum": rec["files"][name]["checksum"]}:
+            raise SystemExit(f"{coll} was built from {built or 'unrecorded files'}, not the "
+                             f"{name} of record {rec['record_id']} in tools/upstream.json: "
+                             "rebuild it first")
     for coll in gf.COLLECTIONS:
         c = collection(coll, report[coll], up)
         dump(CATALOG / coll / "collection.json", c)
         (CATALOG / coll / "README.md").write_text(collection_readme(coll, c, rec))
-    bboxes = [report["grid"]["bbox"], report["low-voltage"]["data"]["bbox_wgs84"],
-              report["targets"]["data"]["bbox_wgs84"]]
     root = {
         "type": "Catalog", "stac_version": STAC, "stac_extensions": [PORTOLAN],
         "id": gf.SLUG, "title": ROOT_TITLE,
@@ -763,7 +776,6 @@ def main(argv: list[str] | None = None) -> int:
     }
     if not (CATALOG / "_assets" / "icon.png").exists():
         root["links"] = [lk for lk in root["links"] if lk["rel"] != "icon"]
-    del bboxes
     dump(CATALOG / "catalog.json", root)
     (CATALOG / "README.md").write_text(root_readme(rec))
     print("catalog written")

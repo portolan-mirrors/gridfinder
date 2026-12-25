@@ -3,14 +3,14 @@
  "name": "gridfinder grid: Lines by source",
  "metadata": {
   "portolan:collection": "grid",
-  "description": "Every line, coloured by `source`: `gridfinder` #e8590c (predicted by the gridfinder model); `openstreetmap` #1864ab (existing line from openstreetmap). The data browser draws no legend for line layers; the colours are listed here and in the README.",
-  "portolan:description": "Every line, coloured by `source`: `gridfinder` #e8590c (predicted by the gridfinder model); `openstreetmap` #1864ab (existing line from openstreetmap). The data browser draws no legend for line layers; the colours are listed here and in the README."
+  "description": "Every line, coloured by `source`: `gridfinder` #e8590c (predicted by the gridfinder model); `openstreetmap` #1864ab (existing line from OpenStreetMap). The data browser draws no legend for line layers; the colours are listed here and in the README.",
+  "portolan:description": "Every line, coloured by `source`: `gridfinder` #e8590c (predicted by the gridfinder model); `openstreetmap` #1864ab (existing line from OpenStreetMap). The data browser draws no legend for line layers; the colours are listed here and in the README."
  },
  "sources": {
   "grid": {
    "type": "vector",
    "url": "pmtiles://../gridfinder-grid.pmtiles",
-   "attribution": "gridfinder (Arderne et al. 2020), CC BY 4.0; (c) OpenStreetMap contributors"
+   "attribution": "gridfinder (Arderne et al. 2020), CC BY 4.0; lines tagged openstreetmap (c) OpenStreetMap contributors"
   }
  },
  "layers": [

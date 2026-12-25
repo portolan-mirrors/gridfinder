@@ -134,8 +134,7 @@
    "href": "./targets-visual.tif",
    "type": "image/tiff; application=geotiff; profile=cloud-optimized",
    "roles": [
-    "visual",
-    "overview"
+    "visual"
    ],
    "title": "Electrification targets, paletted Web Mercator COG (picture for maps)",
    "description": "The targets as a paletted 8-bit COG on the Web Mercator GoogleMapsCompatible grid at zoom 9 (306 m pixels at the equator), nearest-neighbour from the 15 arc-second cells, in #862e9c; other cells are transparent. Its overviews mark a coarse cell as a target when targets are the most common valid value in it, so every coarse cell with a target shows at low zoom: the picture exaggerates sparse targets there.",
@@ -177,8 +176,8 @@
      "color_hint": "862e9c"
     }
    ],
-   "file:size": 48704997,
-   "file:checksum": "1220e787f16f53df2b949bb21110fe759a7baacf457c488012ce22cc3a490410ac23"
+   "file:size": 48705273,
+   "file:checksum": "1220479e7485a7302ae452a67a3d12d74acb4d2eaf18b182cddf13cfd9a2b1498ae9"
   },
   "source": {
    "href": "https://zenodo.org/api/records/3628142/files/targets.tif/content",

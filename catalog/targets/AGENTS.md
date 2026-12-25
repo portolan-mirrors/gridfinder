@@ -1,6 +1,6 @@
 # Agent guide: gridfinder electrification targets
 
-Every claim here is quoted from the [Zenodo record](https://zenodo.org/records/3628142) or the
+Every claim here is quoted from the [Zenodo record](https://doi.org/10.5281/zenodo.3369106) (the concept DOI, which resolves to the newest version) or the
 [paper](https://doi.org/10.1038/s41597-019-0347-4), or was measured from the file. The data is
 <https://data.source.coop/portolan-mirrors/gridfinder/targets/targets.tif>.
 

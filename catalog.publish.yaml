@@ -19,6 +19,7 @@ profile: source-coop-proxy
 
 publish_dir: catalog
 
-# Built GeoParquet and PMTiles, outside the repository (tools/build_data.py
-# writes them). tools/upload_data.py uploads only .parquet and .pmtiles.
+# The built GeoParquet, PMTiles and COGs, outside the repository
+# (tools/build_data.py writes them). tools/upload_data.py uploads the files
+# whose suffix is in its PUBLISHABLE_SUFFIXES.
 data_dir: ../gridfinder-work/publish

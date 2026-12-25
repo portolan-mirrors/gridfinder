@@ -47,7 +47,7 @@ Queries are in the [agent guide](AGENTS.md).
 
 | Style | File | What it shows |
 |---|---|---|
-| Lines by source (default) | [by-source](./styles/by-source.json) | Every line, coloured by `source`: `gridfinder` #e8590c (predicted by the gridfinder model); `openstreetmap` #1864ab (existing line from openstreetmap). The data browser draws no legend for line layers; the colours are listed here and in the README. |
+| Lines by source (default) | [by-source](./styles/by-source.json) | Every line, coloured by `source`: `gridfinder` #e8590c (predicted by the gridfinder model); `openstreetmap` #1864ab (existing line from OpenStreetMap). The data browser draws no legend for line layers; the colours are listed here and in the README. |
 | Predicted lines only | [predicted](./styles/predicted.json) | The lines the gridfinder model predicted (`source` = `gridfinder`) in #e8590c, over the OpenStreetMap lines in light grey, to show where the model adds lines to what OpenStreetMap maps. |
 
 ## License and citation

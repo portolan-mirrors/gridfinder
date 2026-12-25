@@ -106,8 +106,8 @@
    "pmtiles:layers": [
     "grid"
    ],
-   "file:size": 452742705,
-   "file:checksum": "1220739d5801fe3e25f26597bda73aef35aa2b0ef3583b731093ffcf5cb116ba3c02"
+   "file:size": 452742967,
+   "file:checksum": "1220066f71816afc37a78e0de633c8e0421b086601221ad46d6dbe7da5a13c2bb7b9"
   },
   "source": {
    "href": "https://zenodo.org/api/records/3628142/files/grid.gpkg/content",
@@ -124,13 +124,13 @@
    "href": "./styles/by-source.json",
    "type": "application/vnd.mapbox.style+json",
    "title": "Lines by source",
-   "description": "Every line, coloured by `source`: `gridfinder` #e8590c (predicted by the gridfinder model); `openstreetmap` #1864ab (existing line from openstreetmap). The data browser draws no legend for line layers; the colours are listed here and in the README.",
+   "description": "Every line, coloured by `source`: `gridfinder` #e8590c (predicted by the gridfinder model); `openstreetmap` #1864ab (existing line from OpenStreetMap). The data browser draws no legend for line layers; the colours are listed here and in the README.",
    "roles": [
     "style",
     "default"
    ],
-   "file:size": 1445,
-   "file:checksum": "12209a2f42ba34aa644dc8bd773afefa664b92e0cbf3f2f8d49b1ee3ff242b481501"
+   "file:size": 1472,
+   "file:checksum": "12208ffcb2b034bb300e9e42c4e07b86878a7caaf3af7f91001113f13b6b8237c8bc"
   },
   "style-predicted": {
    "href": "./styles/predicted.json",
@@ -140,8 +140,8 @@
    "roles": [
     "style"
    ],
-   "file:size": 1792,
-   "file:checksum": "12201c22b8641cde611df07cdbc78340bf27580902bdb6c62203483769b12f88a6dc"
+   "file:size": 1819,
+   "file:checksum": "12204659ab13b931cea114cd1efed747c26aea8ea17d83a62675bf41233fddb5155d"
   },
   "thumbnail": {
    "href": "./thumbnail.png",

@@ -10,7 +10,7 @@
   "grid": {
    "type": "vector",
    "url": "pmtiles://../gridfinder-grid.pmtiles",
-   "attribution": "gridfinder (Arderne et al. 2020), CC BY 4.0; (c) OpenStreetMap contributors"
+   "attribution": "gridfinder (Arderne et al. 2020), CC BY 4.0; lines tagged openstreetmap (c) OpenStreetMap contributors"
   }
  },
  "layers": [
