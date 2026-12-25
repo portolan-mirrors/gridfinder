@@ -6,7 +6,7 @@
 * catalog/grid/thumbnail.png: the lines of Kenya, Uganda and Tanzania in the
   default style's colours (`source`), from the GeoParquet.
 * catalog/low-voltage/thumbnail.png and catalog/targets/thumbnail.png:
-  Nigeria and its neighbours, from the visual COGs (the default styles).
+  Java (low-voltage) and Nigeria and its neighbours (targets), from the visual COGs (the default styles).
 * catalog/_assets/icon.png: the lines around Nairobi, no basemap.
 
 Each thumbnail is 1200 x 800 px (3:2) in Web Mercator, over the Esri World
@@ -47,7 +47,7 @@ BASEMAP = """<GDAL_WMS><Service name="TMS"><ServerUrl>https://services.arcgisonl
 # West, south, east, north of each frame, before the 3:2 fit.
 FRAMES = {
     "grid": (29.0, -8.0, 42.0, 5.0),
-    "low-voltage": (2.5, 4.2, 14.8, 13.9),
+    "low-voltage": (105.2, -8.9, 114.6, -5.8),
     "targets": (2.5, 4.2, 14.8, 13.9),
 }
 ICON_FRAME = (36.5, -1.6, 37.2, -1.0)

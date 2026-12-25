@@ -11,7 +11,7 @@ The paper makes it from night-time lights:
 "twelve months of night-time lights imagery from VIIRS" are merged and filtered, then
 "A threshold is then applied to create a binary raster of electrification targets";
 "we settled on a value of 0.1". The year of the night-time lights is in
-the collection README, from Table 1 of the paper.
+the [catalog README](../README.md), from Table 1 of the paper.
 
 | Property | Value |
 |---|---|

@@ -4,7 +4,8 @@
 A ```sql block fails on an error or on no rows. A claim check is an HTML
 comment beside a claim whose text, from its first SELECT or WITH on, is a
 query that returns the rows contradicting the claim (the convention the
-catalog grader reads); it fails on an error or on any row.
+catalog grader reads); it runs on a fresh connection with no extension
+loaded, as the grader runs it, and fails on an error or on any row.
 
 The queries read the published URLs. Set QUERY_DATA_DIR to a local build
 (for example ../gridfinder-work/publish) to run them against local files
@@ -152,9 +153,13 @@ def main() -> int:
         n += 1
         sql = localize(sql, local)
         try:
+            # A claim check runs alone (the grader runs it that way), so it
+            # gets a fresh connection with no extension loaded by hand.
+            bare = duckdb.connect()
             rows = None
-            for stmt in con.extract_statements(sql):
-                rows = con.execute(stmt).fetchall()
+            for stmt in bare.extract_statements(sql):
+                rows = bare.execute(stmt).fetchall()
+            bare.close()
         except Exception as exc:  # noqa: BLE001
             print(f"FAIL  {path} claim check: {exc}".splitlines()[0])
             failures += 1

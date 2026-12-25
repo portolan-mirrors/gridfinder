@@ -9,7 +9,7 @@ Data 7, 19, 2020), or sits beside a query you can rerun. The root is
 
 The gridfinder version is `gridfinder:version` on each collection, and the model year is
 `gridfinder:model_year` (each collection's README lists the years of the model's inputs, from
-Table 1 of the paper). Three collections, each a single file with no items:
+Table 1 of the paper). Each collection is a single file with no items:
 
 | Collection | File | What a value is |
 |---|---|---|
@@ -17,7 +17,7 @@ Table 1 of the paper). Three collections, each a single file with no items:
 | [low-voltage](low-voltage/AGENTS.md) | `low-voltage/lv.tif` (COG, World Mollweide, 250 m, Float32) | Predicted km of low-voltage line in the cell |
 | [targets](targets/AGENTS.md) | `targets/targets.tif` (COG, WGS 84, 1/240 degree, Byte) | 1 where the cell is predicted to be connected to the distribution grid |
 
-The record describes the three files: "grid.gpkg: Vectorized predicted distribution and
+The record describes the files: "grid.gpkg: Vectorized predicted distribution and
 transmission line network, with existing OpenStreetMap lines tagged in the 'source' column";
 "targets.tif: Binary raster showing locations predicted to be connected to distribution grid";
 "lv.tif: Raster of predicted low-voltage infrastructure in kilometres per cell". The paper defines
@@ -57,7 +57,7 @@ The rasters are cloud-optimized GeoTIFFs; read a window with rasterio or GDAL. T
 
 ## Join keys
 
-None. The three collections share no id column; join them by location. The grid's `fid` is the
+None. The collections share no id column; join them by location. The grid's `fid` is the
 feature id inside grid.gpkg of this version only.
 
 ## Quirks that produce silently wrong answers
@@ -69,14 +69,12 @@ feature id inside grid.gpkg of this version only.
   `geometry_always_xy`; set it to `true` (longitude, latitude). With `false` it reads the
   coordinates as latitude, longitude, and a sum over these lines comes out NaN. `length_km` holds the
   geodesic length of each whole line.
-- **Three CRSs.** The GeoParquet and `targets.tif` are WGS 84 longitude and latitude; `lv.tif`
+- **CRSs differ.** The GeoParquet and `targets.tif` are WGS 84 longitude and latitude; `lv.tif`
   is World Mollweide (ESRI:54009; the paper writes "EPSG:54009", which is the ESRI code). Project
   your area of interest to the raster's CRS, not the raster to yours.
-- **Nodata is 0 in both rasters.** In `targets.tif` every cell that is not a target is nodata,
-  so the file cannot tell "not electrified" from "not modelled". In `lv.tif` 0 is a cell with no
-  predicted low-voltage line.
-- **The visual COGs are pictures.** `lv-visual.tif` and `targets-visual.tif` hold class numbers
-  on a Web Mercator grid, for maps. Use `lv.tif` and `targets.tif` for numbers.
+- **Raster nodata and pictures.** Both rasters use 0 as nodata, and the `visual` COGs are
+  class pictures for maps; the [low-voltage](low-voltage/AGENTS.md) and
+  [targets](targets/AGENTS.md) guides say what that means for each.
 - **A model, not a survey.** The paper: "An important limitation is that this dataset does not
   attempt to replicate actual network configurations or precise structures, as would be needed
   for electrical modelling such as power flow modelling".

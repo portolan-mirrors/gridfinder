@@ -44,7 +44,7 @@
    "email": "nissim@radiant.earth"
   }
  ],
- "attribution": "gridfinder: Arderne, C., Zorn, C., Nicolas, C. & Koks, E. E. (2020), Predictive mapping of the global power system using open data, Scientific Data 7, 19; data on Zenodo, doi:10.5281/zenodo.3369106. CC BY 4.0. Lines tagged openstreetmap: (c) OpenStreetMap contributors.",
+ "attribution": "gridfinder: Arderne, C., Zorn, C., Nicolas, C. & Koks, E. E. (2020), Predictive mapping of the global power system using open data, Scientific Data 7, 19; data: gridfinder 1.1.1, doi:10.5281/zenodo.3628142. CC BY 4.0.",
  "updated": "2026-12-25T14:12:00Z",
  "sci:doi": "10.5281/zenodo.3628142",
  "sci:citation": "Arderne, C., Zorn, C., Nicolas, C. & Koks, E. E. Predictive mapping of the global power system using open data. Sci Data 7, 19 (2020). https://doi.org/10.1038/s41597-019-0347-4",

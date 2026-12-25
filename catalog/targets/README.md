@@ -8,7 +8,22 @@ The electrification targets of [gridfinder](https://gridfinder.org) version 1.1.
 
 The [Zenodo record](https://zenodo.org/records/3628142) describes the file as: "Binary raster showing locations predicted to be connected to distribution grid." The [paper](https://doi.org/10.1038/s41597-019-0347-4): "The definition of electrification targets as locations likely to be connected to a medium-voltage network informed the approach described below."
 
-This mirror holds gridfinder 1.1.1 ([DOI 10.5281/zenodo.3628142](https://doi.org/10.5281/zenodo.3628142)), published on Zenodo on 2020-01-16. The model year is 2019: Table 1 of the paper lists the inputs as OpenStreetMap road and electricity networks of 2019, VIIRS night-time lights of 2017, GHS-POP population and GHS-SMOD urban extents of 2015, World Bank electrification rates of 2016. The [repository](https://github.com/portolan-mirrors/gridfinder#how-this-mirror-stays-current) explains how the mirror picks up a new version.
+31,434 x 85,655 cells, of which 16,638,053 (0.6179%) are electrification targets. gridfinder 1.1.1, model year 2019; the [catalog README](../README.md) gives the input years, the version and how the mirror stays current.
+
+## Quickstart
+
+The value of the cell at a point (central Nairobi), with rasterio:
+
+```python
+import rasterio
+from rasterio.warp import transform
+
+with rasterio.open("https://data.source.coop/portolan-mirrors/gridfinder/targets/targets.tif") as ds:
+    x, y = transform("EPSG:4326", ds.crs, [36.82], [-1.29])   # lon, lat to the file's CRS
+    print(next(ds.sample(zip(x, y)))[0], "(1 = electrification target, 0 = nodata)")
+```
+
+More queries are in the [agent guide](AGENTS.md).
 
 ## Files
 
@@ -22,8 +37,6 @@ This mirror holds gridfinder 1.1.1 ([DOI 10.5281/zenodo.3628142](https://doi.org
 
 - A binary prediction from night-time lights: the paper says that a lower threshold "creates many more false positives".
 - Only target cells hold data; every other cell is nodata, so the file does not tell an unlit place from a place outside the model.
-
-Queries are in the [agent guide](AGENTS.md).
 
 ## Classes of the visual COG
 
@@ -41,7 +54,7 @@ The browser draws these from `classification:classes`; `renders` in [collection.
 
 ## License and citation
 
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as the Zenodo record states. Cite the paper: Arderne, C., Zorn, C., Nicolas, C. & Koks, E. E. Predictive mapping of the global power system using open data. Sci Data 7, 19 (2020). https://doi.org/10.1038/s41597-019-0347-4, and the data ([DOI 10.5281/zenodo.3628142](https://doi.org/10.5281/zenodo.3628142)). The filled-in credit is `attribution` in [collection.json](collection.json).
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The credit for this collection is `attribution` in [collection.json](collection.json); the citation is in the [catalog README](../README.md#license-and-citation).
 
 ## Provenance
 

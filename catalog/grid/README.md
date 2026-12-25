@@ -8,7 +8,18 @@ The global network of medium- and high-voltage power lines from [gridfinder](htt
 
 The [Zenodo record](https://zenodo.org/records/3628142) describes the file as: "Vectorized predicted distribution and transmission line network, with existing OpenStreetMap lines tagged in the 'source' column" The [paper](https://doi.org/10.1038/s41597-019-0347-4): "This results in connected networks at two voltage levels we define as high voltage (HV, >70 kV) and medium voltage (MV, 10–70 kV)."
 
-This mirror holds gridfinder 1.1.1 ([DOI 10.5281/zenodo.3628142](https://doi.org/10.5281/zenodo.3628142)), published on Zenodo on 2020-01-16. The model year is 2019: Table 1 of the paper lists the inputs as OpenStreetMap road and electricity networks of 2019, VIIRS night-time lights of 2017, GHS-POP population and GHS-SMOD urban extents of 2015, World Bank electrification rates of 2016. The [repository](https://github.com/portolan-mirrors/gridfinder#how-this-mirror-stays-current) explains how the mirror picks up a new version.
+3,678,243 lines: 1,858,899 predicted by the model (5,136,070 km) and 1,819,344 from OpenStreetMap (3,893,861 km). gridfinder 1.1.1, model year 2019; the [catalog README](../README.md) gives the input years, the version and how the mirror stays current.
+
+## Quickstart
+
+```sql
+INSTALL spatial; LOAD spatial; INSTALL httpfs; LOAD httpfs;
+SELECT source, count(*) AS lines, round(sum(length_km)) AS km
+FROM read_parquet('https://data.source.coop/portolan-mirrors/gridfinder/grid/gridfinder-grid.parquet')
+GROUP BY source ORDER BY source;
+```
+
+More queries are in the [agent guide](AGENTS.md).
 
 ## Files
 
@@ -23,8 +34,6 @@ This mirror holds gridfinder 1.1.1 ([DOI 10.5281/zenodo.3628142](https://doi.org
 - The file has no voltage column: `source` tells a predicted line from an OpenStreetMap one, not HV from MV.
 - The paper: "An important limitation is that this dataset does not attempt to replicate actual network configurations or precise structures, as would be needed for electrical modelling such as power flow modelling".
 - Validation in the paper: "We show an accuracy of 75% across our validation set of 14 countries".
-
-Queries are in the [agent guide](AGENTS.md).
 
 ## Columns
 
@@ -52,7 +61,7 @@ Queries are in the [agent guide](AGENTS.md).
 
 ## License and citation
 
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as the Zenodo record states. Cite the paper: Arderne, C., Zorn, C., Nicolas, C. & Koks, E. E. Predictive mapping of the global power system using open data. Sci Data 7, 19 (2020). https://doi.org/10.1038/s41597-019-0347-4, and the data ([DOI 10.5281/zenodo.3628142](https://doi.org/10.5281/zenodo.3628142)). The filled-in credit is `attribution` in [collection.json](collection.json).
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The credit for this collection is `attribution` in [collection.json](collection.json); the citation is in the [catalog README](../README.md#license-and-citation).
 
 ## Provenance
 

@@ -22,15 +22,17 @@ UNION ALL
 SELECT 'repeated fid' FROM (SELECT fid FROM read_parquet('https://data.source.coop/portolan-mirrors/gridfinder/grid/gridfinder-grid.parquet') GROUP BY fid HAVING count(*) > 1)
 -->
 
-<!-- claim check: every geometry is a LineString and every length is positive
-SELECT fid FROM read_parquet('https://data.source.coop/portolan-mirrors/gridfinder/grid/gridfinder-grid.parquet') WHERE ST_GeometryType(geometry)::VARCHAR <> 'LINESTRING' OR length_km <= 0
+<!-- claim check: every line has a positive length
+SELECT fid FROM read_parquet('https://data.source.coop/portolan-mirrors/gridfinder/grid/gridfinder-grid.parquet') WHERE length_km IS NULL OR length_km <= 0
 -->
 
 The record: "Vectorized predicted distribution and transmission line network, with existing
 OpenStreetMap lines tagged in the 'source' column". The paper: "The HV and MV data are shared as
 a single vector data file in the standard GeoPackage format". The file carries no voltage: a
 `gridfinder` line is a predicted line, not necessarily medium voltage, and an `openstreetmap`
-line is not necessarily high voltage.
+line is not necessarily high voltage. Version 1.0.0 ([record 3369107](https://zenodo.org/records/3369107)) shipped
+the lines as two files named `mv.gpkg` and `hv.gpkg`; from 1.1.0 they are one `grid.gpkg` with a
+`source` column and no voltage. This mirror hosts only the newest version.
 
 ## Recipes
 

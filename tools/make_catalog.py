@@ -60,10 +60,15 @@ TITLES = {
     "low-voltage": "gridfinder low-voltage infrastructure (km per 250 m cell)",
     "targets": "gridfinder electrification targets",
 }
-ATTRIBUTION = ("gridfinder: Arderne, C., Zorn, C., Nicolas, C. & Koks, E. E. (2020), "
-               "Predictive mapping of the global power system using open data, Scientific "
-               "Data 7, 19; data on Zenodo, doi:10.5281/zenodo.3369106. CC BY 4.0. "
-               "Lines tagged openstreetmap: (c) OpenStreetMap contributors.")
+def attribution(coll: str, rec: dict) -> str:
+    """The credit for one collection: the paper, the version's DOI, the licence,
+    and OpenStreetMap for the grid, whose lines tagged openstreetmap are OSM's."""
+    out = ("gridfinder: Arderne, C., Zorn, C., Nicolas, C. & Koks, E. E. (2020), "
+           "Predictive mapping of the global power system using open data, Scientific "
+           f"Data 7, 19; data: gridfinder {rec['version']}, doi:{rec['doi']}. CC BY 4.0.")
+    if coll == "grid":
+        out += " Lines tagged openstreetmap: (c) OpenStreetMap contributors."
+    return out
 BASEMAP = ("https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/"
            "World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}")
 BASEMAP_CREDIT = "Esri, HERE, Garmin, (c) OpenStreetMap contributors"
@@ -185,7 +190,7 @@ def keep_thumbnail(coll: str, where: str) -> dict:
 
 THUMB_WHERE = {
     "grid": "Kenya, Uganda and Tanzania",
-    "low-voltage": "Nigeria and its neighbours",
+    "low-voltage": "Java, Indonesia",
     "targets": "Nigeria and its neighbours",
 }
 
@@ -488,7 +493,7 @@ def common_fields(coll: str, rec: dict, up: dict) -> dict:
     return {
         "license": "CC-BY-4.0",
         "providers": providers(),
-        "attribution": ATTRIBUTION,
+        "attribution": attribution(coll, rec),
         "updated": up["synced"],
         "sci:doi": rec["doi"],
         "sci:citation": gf.CITATION_PAPER,
@@ -649,7 +654,48 @@ LIMITS = {
 }
 
 
-def collection_readme(coll: str, c: dict, rec: dict) -> str:
+def facts(coll: str, rep: dict) -> str:
+    """Measured counts from the build report."""
+    if coll == "grid":
+        src = rep["by_source"]
+        return (f"{rep['rows']:,} lines: {src['gridfinder']['rows']:,} predicted by the model "
+                f"({src['gridfinder']['length_km']:,.0f} km) and "
+                f"{src['openstreetmap']['rows']:,} from OpenStreetMap "
+                f"({src['openstreetmap']['length_km']:,.0f} km).")
+    d = rep["data"]
+    h, w = d["shape"]
+    if coll == "low-voltage":
+        return (f"{h:,} x {w:,} cells, of which {d['statistics']['valid_percent']}% hold a "
+                f"predicted low-voltage length (mean {d['statistics']['mean']:.2f} km, maximum "
+                f"{d['statistics']['maximum']:.1f} km per cell).")
+    return (f"{h:,} x {w:,} cells, of which {rep['target_pixels']:,} "
+            f"({d['statistics']['valid_percent']}%) are electrification targets.")
+
+
+def quickstart(coll: str) -> str:
+    if coll == "grid":
+        return f"""```sql
+INSTALL spatial; LOAD spatial; INSTALL httpfs; LOAD httpfs;
+SELECT source, count(*) AS lines, round(sum(length_km)) AS km
+FROM read_parquet('{gf.PUBLIC}/{gf.GRID_PARQUET}')
+GROUP BY source ORDER BY source;
+```"""
+    url, what = ((f"{gf.PUBLIC}/{gf.LV_COG}", '"km of low-voltage line in the cell"')
+                 if coll == "low-voltage" else
+                 (f"{gf.PUBLIC}/{gf.TARGETS_COG}", '"(1 = electrification target, 0 = nodata)"'))
+    return f"""The value of the cell at a point (central Nairobi), with rasterio:
+
+```python
+import rasterio
+from rasterio.warp import transform
+
+with rasterio.open("{url}") as ds:
+    x, y = transform("EPSG:4326", ds.crs, [36.82], [-1.29])   # lon, lat to the file's CRS
+    print(next(ds.sample(zip(x, y)))[0], {what})
+```"""
+
+
+def collection_readme(coll: str, c: dict, rec: dict, rep: dict) -> str:
     cols = ""
     if coll == "grid":
         legend = "\n".join(f"| `{v}` | {col} | {d} |" for v, (col, d) in gf.GRID_SOURCES.items())
@@ -672,7 +718,13 @@ def collection_readme(coll: str, c: dict, rec: dict) -> str:
 
 The [Zenodo record]({record_page(rec)}) describes the file as: "{QUOTE_RECORD[coll]}" The [paper]({gf.PAPER_URL}): "{QUOTE_PAPER[coll]}"
 
-This mirror holds gridfinder {rec['version']} ([DOI {rec['doi']}]({doi_url(rec)})), published on Zenodo on {rec['publication_date']}. The model year is {MODEL_YEAR}: Table 1 of the paper lists the inputs as {INPUT_YEARS}. The [repository]({gf.REPO}#how-this-mirror-stays-current) explains how the mirror picks up a new version.
+{facts(coll, rep)} gridfinder {rec['version']}, model year {MODEL_YEAR}; the [catalog README](../README.md) gives the input years, the version and how the mirror stays current.
+
+## Quickstart
+
+{quickstart(coll)}
+
+More queries are in the [agent guide](AGENTS.md).
 
 ## Files
 
@@ -681,8 +733,6 @@ This mirror holds gridfinder {rec['version']} ([DOI {rec['doi']}]({doi_url(rec)}
 ## Uses and limits of use
 
 {LIMITS[coll]}
-
-Queries are in the [agent guide](AGENTS.md).
 {cols}
 ## Map styles
 
@@ -692,7 +742,7 @@ Queries are in the [agent guide](AGENTS.md).
 
 ## License and citation
 
-[CC BY 4.0]({LICENSE_URL}), as the Zenodo record states. Cite the paper: {gf.CITATION_PAPER}, and the data ([DOI {rec['doi']}]({doi_url(rec)})). The filled-in credit is `attribution` in [collection.json](collection.json).
+[CC BY 4.0]({LICENSE_URL}). The credit for this collection is `attribution` in [collection.json](collection.json); the citation is in the [catalog README](../README.md#license-and-citation).
 
 ## Provenance
 
@@ -709,7 +759,7 @@ def root_readme(rec: dict) -> str:
 
 {nav_markdown('catalog.json')}
 
-A Portolan mirror of [gridfinder]({gf.SITE}), the predicted global power grid of Arderne, Zorn, Nicolas and Koks ([Scientific Data, 2020]({gf.PAPER_URL})), version {rec['version']} from [Zenodo]({record_page(rec)}). The model year is {MODEL_YEAR}. The paper's abstract: "Using state-of-the-art algorithms in geospatial data analysis, we create a first composite map of the global power system with an open license."
+A Portolan mirror of [gridfinder]({gf.SITE}), the predicted global power grid of Arderne, Zorn, Nicolas and Koks ([Scientific Data, 2020]({gf.PAPER_URL})), version {rec['version']} ([DOI {rec['doi']}]({doi_url(rec)})), published on [Zenodo]({record_page(rec)}) on {rec['publication_date']}. The model year is {MODEL_YEAR}: Table 1 of the paper lists the inputs as {INPUT_YEARS}. The paper's abstract: "Using state-of-the-art algorithms in geospatial data analysis, we create a first composite map of the global power system with an open license."
 
 | Collection | Id | Format |
 |---|---|---|
@@ -753,7 +803,7 @@ def main(argv: list[str] | None = None) -> int:
     for coll in gf.COLLECTIONS:
         c = collection(coll, report[coll], up)
         dump(CATALOG / coll / "collection.json", c)
-        (CATALOG / coll / "README.md").write_text(collection_readme(coll, c, rec))
+        (CATALOG / coll / "README.md").write_text(collection_readme(coll, c, rec, report[coll]))
     root = {
         "type": "Catalog", "stac_version": STAC, "stac_extensions": [PORTOLAN],
         "id": gf.SLUG, "title": ROOT_TITLE,

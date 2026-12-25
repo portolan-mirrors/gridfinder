@@ -45,7 +45,7 @@
    "email": "nissim@radiant.earth"
   }
  ],
- "attribution": "gridfinder: Arderne, C., Zorn, C., Nicolas, C. & Koks, E. E. (2020), Predictive mapping of the global power system using open data, Scientific Data 7, 19; data on Zenodo, doi:10.5281/zenodo.3369106. CC BY 4.0. Lines tagged openstreetmap: (c) OpenStreetMap contributors.",
+ "attribution": "gridfinder: Arderne, C., Zorn, C., Nicolas, C. & Koks, E. E. (2020), Predictive mapping of the global power system using open data, Scientific Data 7, 19; data: gridfinder 1.1.1, doi:10.5281/zenodo.3628142. CC BY 4.0.",
  "updated": "2026-12-25T14:12:00Z",
  "sci:doi": "10.5281/zenodo.3628142",
  "sci:citation": "Arderne, C., Zorn, C., Nicolas, C. & Koks, E. E. Predictive mapping of the global power system using open data. Sci Data 7, 19 (2020). https://doi.org/10.1038/s41597-019-0347-4",
@@ -248,13 +248,13 @@
   "thumbnail": {
    "href": "./thumbnail.png",
    "type": "image/png",
-   "title": "gridfinder low-voltage infrastructure (km per 250 m cell): Nigeria and its neighbours",
-   "description": "The default style over Nigeria and its neighbours, on the Esri World Light Gray Base basemap (Esri, HERE, Garmin, (c) OpenStreetMap contributors), rendered by tools/thumbnail.py.",
+   "title": "gridfinder low-voltage infrastructure (km per 250 m cell): Java, Indonesia",
+   "description": "The default style over Java, Indonesia, on the Esri World Light Gray Base basemap (Esri, HERE, Garmin, (c) OpenStreetMap contributors), rendered by tools/thumbnail.py.",
    "roles": [
     "thumbnail"
    ],
-   "file:size": 208412,
-   "file:checksum": "1220a894ebd9c30822ea935fa37241a60bf2a113ee4540ec5a09300b8fca949bac9f"
+   "file:size": 180372,
+   "file:checksum": "122049193847a29742d8e2a92c650c0b55a620738198ccc90407b4a911f5c1ff192d"
   }
  },
  "links": [
