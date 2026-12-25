@@ -23,12 +23,20 @@ ST_Length_Spheroid) and the GeoParquet `bbox` covering column. The data COGs
 keep each upstream pixel value, nodata value and grid (lv.tif stays in World
 Mollweide, targets.tif in WGS 84). The visual COGs are pictures for maps.
 
-Guards (the build stops before it replaces any output): the GeoPackage has
+Every output is written and checked under <work>/tmp, and moves into
+<work>/publish only after all of its collection's guards pass, so a failed
+run leaves the previous files, and nothing half-built, where
+tools/upload_data.py looks.
+
+Guards: each raw file's md5 equals the one tools/upstream.json records for the
+mirrored record (so a build cannot label new files with an old record); the
+GeoPackage has
 one layer `grid` of LineStrings with unique fids, no null or empty geometry,
 and only the `source` values in tools/gridfinder.py; the row count written
 equals the count read; lv.tif is one Float32 band with nodata 0 and no
 negative value; targets.tif is one Byte band with nodata 0 whose only valid
-value is 1; each COG passes GDAL's COG layout check.
+value is 1; each COG passes GDAL's COG layout check and embeds band
+statistics.
 """
 from __future__ import annotations
 
@@ -63,6 +71,14 @@ def file_multihash(path: Path) -> str:
         for chunk in iter(lambda: f.read(1 << 22), b""):
             h.update(chunk)
     return "1220" + h.hexdigest()
+
+
+def md5_file(path: Path) -> str:
+    h = hashlib.md5()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 22), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 def q(path: Path) -> str:
@@ -128,7 +144,6 @@ def build_grid(con, raw: Path, pub: Path, tmp: Path) -> dict:
     gpkg = raw / "grid.gpkg"
     guard = grid_guards(con, gpkg)
     dst = pub / gf.GRID_PARQUET
-    dst.parent.mkdir(parents=True, exist_ok=True)
     stage = tmp / "grid_stage.parquet"
     con.execute(f"""COPY (SELECT fid::BIGINT AS fid, source::VARCHAR AS source,
                                  round(ST_Length_Spheroid(geom) / 1000, 4) AS length_km,
@@ -140,7 +155,7 @@ def build_grid(con, raw: Path, pub: Path, tmp: Path) -> dict:
         f"max(ST_YMax(geometry)) FROM {q(stage)}").fetchone()]
     box = "{'min_x': %r, 'min_y': %r, 'max_x': %r, 'max_y': %r}::BOX_2D" % tuple(ext)
     geo = geo_metadata(ext).replace("'", "''")
-    tmp_out = dst.with_name(dst.stem + ".tmp.parquet")
+    tmp_out = tmp / dst.name
     # Hilbert order over the extent, then fid, so the bytes repeat.
     con.execute(f"""
         COPY (SELECT fid, source, length_km, ST_AsWKB(geometry) AS geometry,
@@ -164,15 +179,16 @@ def build_grid(con, raw: Path, pub: Path, tmp: Path) -> dict:
     ).fetchall()}
     schema = [(r[0], r[1]) for r in con.execute(f"DESCRIBE SELECT * FROM {q(tmp_out)}").fetchall()]
     lmin, lmax = con.execute(f"SELECT min(length_km), max(length_km) FROM {q(tmp_out)}").fetchone()
-    tiles = build_tiles(con, tmp_out, pub / gf.GRID_PMTILES, tmp)
-    tmp_out.replace(dst)
+    tiles_tmp, tiles = build_tiles(con, tmp_out, tmp)
     stage.unlink()
-    return {"rows": n_out, "bbox": [round(v, 6) for v in ext], "by_source": by_source,
+    info = {"rows": n_out, "bbox": [round(v, 6) for v in ext], "by_source": by_source,
             "length_km_range": [lmin, lmax], "schema": schema,
-            "parquet": fileinfo(dst), "pmtiles": tiles}
+            "parquet": fileinfo(tmp_out), "pmtiles": tiles}
+    promote({tmp_out: dst, tiles_tmp: pub / gf.GRID_PMTILES})
+    return info
 
 
-def build_tiles(con, parquet: Path, out: Path, tmp: Path) -> dict:
+def build_tiles(con, parquet: Path, tmp: Path) -> tuple[Path, dict]:
     """PMTiles of the lines, via FlatGeobuf (no spatial index, so the input
     order is kept)."""
     fgb = tmp / "grid.fgb"
@@ -180,19 +196,26 @@ def build_tiles(con, parquet: Path, out: Path, tmp: Path) -> dict:
     con.execute(f"COPY (SELECT {', '.join(TILE_COLUMNS)}, geometry "
                 f"FROM {q(parquet)}) TO {q(fgb)} (FORMAT gdal, DRIVER 'FlatGeobuf', "
                 "LAYER_CREATION_OPTIONS 'SPATIAL_INDEX=NO')")
-    tmp_out = out.with_name(out.stem + ".tmp.pmtiles")
+    tmp_out = tmp / Path(gf.GRID_PMTILES).name
     cmd = ["tippecanoe", "-o", str(tmp_out), "--force", "-l", gf.TILE_LAYER, "-P",
            "--temporary-directory", str(tmp.resolve()), "--quiet",
-           "--attribution", "gridfinder (Arderne et al. 2020), CC BY 4.0",
+           "--attribution", gf.TILE_ATTRIBUTION,
            "--name", "gridfinder power lines",
            "--description", "Predicted and OpenStreetMap power lines, gridfinder (Arderne et al. 2020)",
            *TILE_ARGS, str(fgb)]
     subprocess.run(cmd, check=True)
     fgb.unlink()
     set_center(tmp_out, *gf.MAP_CENTER)
-    tmp_out.replace(out)
-    return {**fileinfo(out), "layer": gf.TILE_LAYER, "columns": TILE_COLUMNS,
-            **pmtiles_header(out), "args": TILE_ARGS}
+    return tmp_out, {**fileinfo(tmp_out), "layer": gf.TILE_LAYER, "columns": TILE_COLUMNS,
+                     **pmtiles_header(tmp_out), "args": TILE_ARGS}
+
+
+def promote(moves: dict[Path, Path]) -> None:
+    """Move checked files from <work>/tmp into <work>/publish (one filesystem,
+    so each rename is atomic)."""
+    for src, dst in moves.items():
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        src.replace(dst)
 
 
 def set_center(path: Path, lon: float, lat: float, zoom: int) -> None:
@@ -253,8 +276,9 @@ def raster_info(path: Path) -> dict:
         }
         stats = {k.removeprefix("STATISTICS_").lower(): float(v) for k, v in tags.items()
                  if k.startswith("STATISTICS_")}
-        if stats:
-            out["statistics"] = stats
+        if not {"minimum", "maximum", "mean", "stddev", "valid_percent"} <= set(stats):
+            raise SystemExit(f"guard: {path} lacks embedded band statistics (gdal -stats)")
+        out["statistics"] = stats
         try:
             from rasterio.warp import transform_bounds
 
@@ -319,31 +343,30 @@ def classify(src: Path, dst: Path, classes, colours: list[str], threads: int) ->
 
 
 def visual_cog(class_tif: Path, out: Path, zoom: int, threads: int) -> None:
+    """(out is a staging path under <work>/tmp.)"""
     """A paletted class raster -> Web Mercator COG on the GoogleMapsCompatible
     grid at `zoom`, nearest-neighbour warp, MODE overviews (a coarse cell
     takes the most common class among its valid pixels, so sparse classes
     stay visible at low zoom)."""
-    tmp = out.with_name(out.stem + ".tmp.tif")
-    gdal("gdal_translate", "-q", "-of", "COG", "-co", "TILING_SCHEME=GoogleMapsCompatible",
+    gdal("gdal_translate", "-q", "-of", "COG", "-stats", "-co", "TILING_SCHEME=GoogleMapsCompatible",
          "-co", f"ZOOM_LEVEL={zoom}", "-co", "WARP_RESAMPLING=NEAREST",
          "-co", "OVERVIEW_RESAMPLING=MODE", "-co", "COMPRESS=DEFLATE",
-         "-co", f"NUM_THREADS={threads}", "-co", "BIGTIFF=YES", str(class_tif), str(tmp))
-    cog_check(tmp)
-    tmp.replace(out)
+         "-co", f"NUM_THREADS={threads}", "-co", "BIGTIFF=YES", str(class_tif), str(out))
+    cog_check(out)
+    out.with_name(out.name + ".aux.xml").unlink(missing_ok=True)
 
 
 def data_cog(src: Path, out: Path, resampling: str, threads: int) -> None:
     """Upstream GeoTIFF -> COG with the same grid, values and nodata;
     DEFLATE without predictor (smallest of DEFLATE options for these files),
-    512 px blocks, overviews, and GDAL statistics in the file."""
-    tmp = out.with_name(out.stem + ".tmp.tif")
+    512 px blocks, overviews, and GDAL statistics in the file. out is a
+    staging path under <work>/tmp; same_values() checks it before promote()."""
     gdal("gdal_translate", "-q", "-of", "COG", "-stats", "-co", "COMPRESS=DEFLATE",
          "-co", "LEVEL=9", "-co", "PREDICTOR=NO", "-co", "BLOCKSIZE=512",
          "-co", f"RESAMPLING={resampling}", "-co", f"NUM_THREADS={threads}",
-         "-co", "BIGTIFF=IF_SAFER", str(src), str(tmp))
-    cog_check(tmp)
-    tmp.with_name(tmp.name + ".aux.xml").unlink(missing_ok=True)
-    tmp.replace(out)
+         "-co", "BIGTIFF=IF_SAFER", str(src), str(out))
+    cog_check(out)
+    out.with_name(out.name + ".aux.xml").unlink(missing_ok=True)
 
 
 def same_values(a: Path, b: Path, threads: int) -> None:
@@ -382,8 +405,7 @@ def build_lv(raw: Path, pub: Path, tmp: Path, threads: int) -> dict:
                         threads))
     if neg:
         raise SystemExit(f"guard: lv.tif has {neg} negative or NaN pixels")
-    out = pub / gf.LV_COG
-    out.parent.mkdir(parents=True, exist_ok=True)
+    out, vis = tmp / Path(gf.LV_COG).name, tmp / Path(gf.LV_VISUAL).name
     data_cog(src, out, "AVERAGE", threads)
     same_values(src, out, threads)
     # Quantiles of the valid cells, from every 4th row and column.
@@ -397,11 +419,13 @@ def build_lv(raw: Path, pub: Path, tmp: Path, threads: int) -> dict:
     cls = tmp / "lv_class.tif"
     counts = classify(out, cls, lambda a: np.digitize(a, breaks) + 1, list(gf.LV_COLOURS),
                       threads)
-    visual_cog(cls, pub / gf.LV_VISUAL, gf.LV_VISUAL_ZOOM, threads)
+    visual_cog(cls, vis, gf.LV_VISUAL_ZOOM, threads)
     cls.unlink()
-    return {"data": raster_info(out), "visual": raster_info(pub / gf.LV_VISUAL),
+    info = {"data": raster_info(out), "visual": raster_info(vis),
             "quantiles": quant, "class_pixels": counts,
             "valid_pixels": int(sum(counts.values()))}
+    promote({out: pub / gf.LV_COG, vis: pub / gf.LV_VISUAL})
+    return info
 
 
 def build_targets(raw: Path, pub: Path, tmp: Path, threads: int) -> dict:
@@ -419,17 +443,18 @@ def build_targets(raw: Path, pub: Path, tmp: Path, threads: int) -> dict:
     values = [i for i in range(1, 256) if hist[i]]
     if values != [1]:
         raise SystemExit(f"guard: targets.tif valid values are {values}, expected [1]")
-    out = pub / gf.TARGETS_COG
-    out.parent.mkdir(parents=True, exist_ok=True)
+    out, vis = tmp / Path(gf.TARGETS_COG).name, tmp / Path(gf.TARGETS_VISUAL).name
     data_cog(src, out, "NEAREST", threads)
     same_values(src, out, threads)
     cls = tmp / "targets_class.tif"
     counts = classify(out, cls, lambda a: np.ones(a.shape, np.uint8), [gf.TARGETS_COLOUR],
                       threads)
-    visual_cog(cls, pub / gf.TARGETS_VISUAL, gf.TARGETS_VISUAL_ZOOM, threads)
+    visual_cog(cls, vis, gf.TARGETS_VISUAL_ZOOM, threads)
     cls.unlink()
-    return {"data": raster_info(out), "visual": raster_info(pub / gf.TARGETS_VISUAL),
+    info = {"data": raster_info(out), "visual": raster_info(vis),
             "target_pixels": int(hist[1]), "class_pixels": counts}
+    promote({out: pub / gf.TARGETS_COG, vis: pub / gf.TARGETS_VISUAL})
+    return info
 
 
 def main() -> int:
@@ -449,16 +474,29 @@ def main() -> int:
         d.mkdir(parents=True, exist_ok=True)
     report = json.loads(REPORT.read_text()) if REPORT.exists() else {}
     up = json.loads((ROOT / "tools" / "upstream.json").read_text())
-    report["record_id"] = up["record"]["record_id"]
-    report["source_md5"] = {k: up["record"]["files"][k]["checksum"] for k in gf.SOURCE_FILES}
+    rec = up["record"]
+    report.pop("record_id", None)
+    report.pop("source_md5", None)
+    sources = {}
+    for coll in only:
+        name = gf.COLLECTION_SOURCE[coll]
+        md5 = "md5:" + md5_file(raw / name)
+        if md5 != rec["files"][name]["checksum"]:
+            raise SystemExit(f"guard: raw/{name} has {md5}, but tools/upstream.json records "
+                             f"{rec['files'][name]['checksum']} for record {rec['record_id']}; "
+                             "run tools/sync.py, which moves upstream.json and the raw files "
+                             "together")
+        sources[coll] = {"file": name, "checksum": md5}
     if "grid" in only:
         con = connect(a.memory, a.threads, tmp)
-        report["grid"] = build_grid(con, raw, pub, tmp)
+        report["grid"] = {**build_grid(con, raw, pub, tmp), "source": sources["grid"]}
         con.close()
     if "low-voltage" in only:
-        report["low-voltage"] = build_lv(raw, pub, tmp, a.threads)
+        report["low-voltage"] = {**build_lv(raw, pub, tmp, a.threads),
+                                 "source": sources["low-voltage"]}
     if "targets" in only:
-        report["targets"] = build_targets(raw, pub, tmp, a.threads)
+        report["targets"] = {**build_targets(raw, pub, tmp, a.threads),
+                             "source": sources["targets"]}
     REPORT.write_text(json.dumps(report, indent=1) + "\n")
     shutil.rmtree(tmp, ignore_errors=True)
     print(f"wrote {REPORT.relative_to(ROOT)}")

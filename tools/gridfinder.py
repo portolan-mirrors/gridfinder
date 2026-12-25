@@ -41,9 +41,35 @@ CITATION_PAPER = (
 
 # Collections and the files each one publishes under <collection>/.
 COLLECTIONS = ("grid", "low-voltage", "targets")
+# The model run these files come from, reviewed by hand against the paper.
+# MODEL_YEAR and INPUT_YEARS describe exactly the files in REVIEWED_MD5:
+# tools/sync.py stops on changed files, and tools/make_catalog.py refuses to
+# write the catalog for them, until a maintainer has read the new record and
+# paper, updated all three, and run `tools/sync.py --force`.
+MODEL_YEAR = 2019
+# The years of the inputs, quoted from Table 1 of the paper.
+INPUT_YEARS = ("OpenStreetMap road and electricity networks of 2019, VIIRS night-time "
+               "lights of 2017, GHS-POP population and GHS-SMOD urban extents of 2015, "
+               "World Bank electrification rates of 2016")
+REVIEWED_MD5 = {"grid.gpkg": "md5:e5d0e9bd8ce4de851e65c6adae1af386",
+                "lv.tif": "md5:d2e4e3078ab3d033e36b915824a93339",
+                "targets.tif": "md5:14ea25c90df810e9746838ff79b125cd"}
+
+
+def unreviewed(rec: dict) -> list[str]:
+    """The source files of `rec` whose md5 is not the reviewed one."""
+    return [k for k, md5 in REVIEWED_MD5.items()
+            if rec["files"].get(k, {}).get("checksum") != md5]
+
+
+# The upstream file each collection is converted from.
+COLLECTION_SOURCE = {"grid": "grid.gpkg", "low-voltage": "lv.tif", "targets": "targets.tif"}
 GRID_PARQUET = "grid/gridfinder-grid.parquet"
 GRID_PMTILES = "grid/gridfinder-grid.pmtiles"
 TILE_LAYER = "grid"
+# The archive's own attribution: half of the lines come from OpenStreetMap.
+TILE_ATTRIBUTION = ("gridfinder (Arderne et al. 2020), CC BY 4.0; "
+                    "lines tagged openstreetmap (c) OpenStreetMap contributors")
 # Opening view of the PMTiles (lon, lat, zoom): Africa, where most predicted lines are.
 MAP_CENTER = (20.0, 5.0, 2)
 LV_COG = "low-voltage/lv.tif"
@@ -60,7 +86,7 @@ GRID_SOURCES = {
 
 # Low-voltage classes (km of low-voltage line per 250 m cell). The breaks
 # follow the measured distribution (tools/build_report.json, `low-voltage.quantiles`):
-# the median cell is near 0.6 km and the 99th percentile near 7.5 km.
+# the median cell is about 0.76 km and the 99th percentile about 6.4 km.
 LV_BREAKS = (0.25, 0.5, 1.0, 2.0, 4.0, 8.0)
 LV_COLOURS = ("#fec44f", "#fe9929", "#ec7014", "#cc4c02", "#993404", "#662506", "#3f1a04")
 TARGETS_COLOUR = "#862e9c"
