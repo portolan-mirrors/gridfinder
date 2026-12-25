@@ -92,5 +92,6 @@ The steps `sync.py` runs, one by one: `tools/fetch.py` (download), `tools/build_
 - Only the newest gridfinder version is hosted. Earlier records stay on Zenodo under their own
   DOIs; `tools/upstream.json` keeps them in `history`, newest first, and each collection links the
   newest as `predecessor-version` and the older ones as `related`.
-- The model year is 2019 (Table 1 of the paper lists the inputs: OpenStreetMap 2019, VIIRS 2017,
-  GHS 2015, World Bank access rates 2016); the temporal extent is that year.
+- The model year and input years come from the `REVIEWED_MODELS` entry in `tools/gridfinder.py`
+  that matches the files in `tools/upstream.json`, and the temporal extent is that year (for
+  1.1.1: 2019, with inputs from 2015 to 2019 in Table 1 of the paper).
